@@ -1,14 +1,17 @@
-# 🌌 Nexora AI
+# 🌌 Nexora AI OS
 
+<p align="center">
+  <img src="assets/nexora-banner.png" alt="Nexora AI OS Banner"/>
+</p>
 
 <h3 align="center">
-Your Private Local-First Artificial Intelligence Operating System
+Your Private Local-First AI Workspace
 </h3>
 
 <p align="center">
-A next-generation AI workspace combining conversational intelligence,
-personal memory, knowledge management, autonomous agents, and productivity tools —
-running completely on your machine.
+A personal AI operating environment that runs completely on your machine.
+Combining local AI chat, memory, document intelligence, AI agents,
+and productivity tools into one powerful workspace.
 </p>
 
 <p align="center">
@@ -26,128 +29,74 @@ running completely on your machine.
 
 # 🚀 Overview
 
-**Nexora AI OS** is a next-generation personal AI operating system that transforms your computer into a private intelligence platform.
+**Nexora AI OS** is a local-first artificial intelligence platform designed to turn your computer into a private AI workspace.
 
-Powered by local Large Language Models through **Ollama**, Nexora provides a ChatGPT/Claude-like experience while keeping your data completely private.
+It combines conversational AI, personal memory, document understanding, intelligent agents, and productivity features while keeping your data on your own device.
 
-Nexora combines:
+Powered by local Large Language Models through **Ollama**, Nexora provides an AI experience similar to modern AI assistants without requiring mandatory cloud services.
 
-- 🧠 Personal AI Memory
-- 📚 Knowledge Management
-- 🤖 Autonomous AI Agents
-- 💻 Coding Intelligence
+## Core Features
+
+- 💬 AI Chat Assistant
+- 🧠 Personal Memory System
+- 📚 Knowledge Vault & RAG
+- 🤖 AI Agent Framework
+- 💻 Coding Assistant
 - 🎓 Learning Assistant
-- 🎙 Voice Interaction
-- ⚡ AI Productivity Workspace
-
-**Nexora is not just an AI chatbot.  
-It is your personal AI operating system.**
+- 🎙 Voice Assistant
+- ⚡ Productivity Workspace
 
 ---
 
 # ✨ Features
 
-## 💬 Intelligent Chat Engine
+## 💬 AI Chat Engine
 
-A modern AI conversation experience.
+A modern conversational AI interface powered by local models.
 
 ### Features
 
 - Real-time streaming responses
-- Multiple local model support
 - Conversation history
-- Chat organization
-- Smart search
-- Auto-generated titles
-- Markdown support
+- Multiple AI model support
+- Markdown rendering
 - Code highlighting
-- Chat export
+- Chat organization
+- Search conversations
+- Export chats
 
 
 ### Supported Models
 
 | Model | Purpose |
 |---|---|
-| Llama 3 | General Intelligence |
-| Phi 3 | Lightweight AI |
-| Mistral | Fast Responses |
-| Qwen 2 | Coding & Knowledge |
-| DeepSeek-R1 | Advanced Reasoning |
+| Llama 3 | General AI conversations |
+| Phi 3 | Lightweight AI assistant |
+| Mistral | Fast responses |
+| Qwen | Coding and knowledge tasks |
+| DeepSeek-R1 | Advanced reasoning |
 
 ---
 
 # 🧠 Personal Memory Engine
 
-Nexora remembers what matters.
+Nexora includes a memory system that allows AI to remember useful context.
 
 It can store:
 
 - User preferences
 - Learning goals
 - Projects
-- Important context
-- Work patterns
+- Important information
+- Workflow patterns
 
-
-## Memory Dashboard
-
-Users can:
-
-- View memories
-- Edit information
-- Delete memories
-- Enable/disable memory
-- Control privacy
-
-
-Privacy Levels:
-
-```
-NORMAL
-PRIVATE
-SENSITIVE
-```
-
----
-
-# 📚 Knowledge Vault + RAG Engine
-
-Turn your documents into an intelligent knowledge system.
-
-## Supported Files
-
-```
-PDF
-DOCX
-TXT
-CSV
-Markdown
-Source Code
-```
-
-## Processing Pipeline
-
-```
-Documents
-     |
-Text Extraction
-     |
-Smart Chunking
-     |
-Embeddings
-     |
-Vector Search
-     |
-AI Response
-```
-
-Features:
+### Features
 
 - Local document processing
 - Semantic search
-- Context retrieval
-- Source citations
-- Private knowledge assistant
+- Knowledge retrieval
+- Context-aware answers
+- Private document assistant
 
 ---
 
@@ -155,82 +104,56 @@ Features:
 
 Specialized AI assistants for different tasks.
 
-
 ## 💻 Coding Agent
-
-Your personal programming partner.
 
 Capabilities:
 
 - Generate code
-- Debug errors
-- Refactor applications
+- Debug applications
+- Explain code
+- Refactor projects
 - Analyze repositories
 - Suggest architecture
 
 
-## 🎓 Study Mentor
-
-Your AI learning companion.
+## 🎓 Learning Agent
 
 Capabilities:
 
 - Explain concepts
-- Create notes
+- Create summaries
 - Generate quizzes
 - Build study plans
 
 
 ## 🔬 Research Agent
 
-Your AI analyst.
-
 Capabilities:
 
 - Summaries
-- Reports
+- Technical analysis
 - Comparisons
-- Technical research
+- Report generation
 
 
 ## 💼 Career Agent
 
-Your professional assistant.
-
 Capabilities:
 
-- Resume optimization
+- Resume improvement
 - Interview preparation
-- Career roadmap
-
-
-## 🛠 Custom Agent Builder
-
-Create your own AI agents.
-
-Configuration:
-
-```
-Agent Name
-Personality
-Instructions
-Tools
-Memory Access
-Capabilities
-```
+- Career planning
 
 ---
 
 # ⚡ AI Productivity Workspace
-
-A complete AI-powered workspace.
 
 ## 📝 AI Notes
 
 Features:
 
 - Markdown editor
-- Summarization
+- AI summarization
 - Rewrite assistant
 - Knowledge linking
 
@@ -240,29 +163,14 @@ Features:
 Generate:
 
 - Emails
-- Blogs
-- Reports
 - Documentation
+- Reports
+- Articles
 - Essays
-
-
-## 📌 AI Task Manager
-
-AI-powered planning:
-
-```
-Idea
- ↓
-Planning
- ↓
-Execution
- ↓
-Completed
-```
 
 ---
 
-# 🎙 Voice AI Assistant
+# 🎙 Voice Assistant
 
 Interact naturally with Nexora.
 
@@ -271,14 +179,7 @@ Features:
 - Speech-to-text
 - Text-to-speech
 - Voice commands
-- Audio visualization
-
-
-Example:
-
-```
-"Nexora, explain my project files."
-```
+- Audio interaction
 
 ---
 
@@ -288,12 +189,12 @@ Built for developers.
 
 ## Repository Intelligence
 
-Analyzes:
+Analyze:
 
 - Project structure
 - Dependencies
+- Source code
 - Architecture
-- Code organization
 
 
 ## API Testing Workspace
@@ -303,41 +204,30 @@ Features:
 - REST API testing
 - Request builder
 - Response viewer
-- Debugging assistant
+- Debug assistance
 
 ---
 
-# 🏗 System Architecture
+# 🏗 Architecture
 
-```
                  USER
+                  |
 
-                   |
+      React + TypeScript Frontend
 
-           NEXORA FRONTEND
+                  |
 
-      React + TypeScript + Tailwind
+           FastAPI Backend
 
-                   |
+                  |
 
-              REST API + SSE
+    --------------------------------
 
-                   |
+    |              |               |
 
-           FASTAPI BACKEND
+ Memory        RAG Engine      Ollama
 
-     -----------------------------
-
-     |            |              |
-
-  Memory       RAG Engine    Ollama
-
-  SQLite       Vector DB     Local LLM
-
-     |            |              |
-
- Conversations Documents   Intelligence
-```
+ SQLite        Vector DB      Local LLM
 
 ---
 
@@ -364,17 +254,18 @@ Features:
 ## AI Layer
 
 - Ollama
-- Llama
+- Llama Models
 - Mistral
 - Qwen
 - DeepSeek
 - Embedding Models
+- Vector Database
 
 ---
 
-# 🔐 Architecture
+# 🔐 Privacy First
 
-Nexora follows a local-first approach.
+Nexora follows a local-first architecture.
 
 Your:
 
@@ -388,113 +279,81 @@ stay on your machine.
 No:
 
 ❌ Cloud dependency  
-❌ External API requirement  
+❌ Mandatory external APIs  
 ❌ Data collection  
 
-Your computer becomes your AI server.
+Your computer becomes your personal AI server.
 
 ---
 
-# ⚡ Installation
+# 📂 Project Structure 
 
-## Requirements
-
-```
-Python 3.10+
-Node.js 18+
-Ollama
-8GB+ RAM Recommended
-```
-
----
-
-## Setup Ollama
-
-```bash
-ollama pull llama3
-```
-
----
-
-## Backend
-
-```bash
-cd backend
-
-python -m venv venv
-
-pip install -r requirements.txt
-
-uvicorn app.main:app --reload
-```
-
----
-
-## Frontend
-
-```bash
-cd frontend
-
-npm install
-
-npm run dev
-```
-
----
-
-# 🐳 Docker Deployment
-
-```bash
-docker compose up --build
-```
-
----
+Nexora-AI-OS/
+├── backend/   
+├── frontend/ 
+├── docker-compose.yml 
 
 # 🛣 Roadmap
 
-## Version 1.0
+## Version 1.0 — Foundation
 
-✅ AI Chat  
-✅ Ollama Integration  
-✅ Memory System  
-✅ Knowledge Vault  
+✅ AI Chat Assistant  
+✅ Ollama Local LLM Integration  
+✅ Conversation History  
+✅ Personal Memory System  
+✅ Document Processing  
+✅ Knowledge Vault (RAG)
 
 
-## Version 2.0
+## Version 2.0 — Expansion
 
 🚧 Desktop Application  
 🚧 Voice Assistant  
 🚧 Plugin System  
-🚧 Advanced Agents  
+🚧 Advanced AI Agents  
+🚧 Improved Knowledge Search  
+🚧 Better Automation Workflows
 
 
-## Version 3.0
+## Version 3.0 — Future Vision
 
 🔮 Autonomous AI Workers  
-🔮 AI Operating Environment  
 🔮 Multi-device Intelligence  
 🔮 Personal AI Ecosystem  
+🔮 AI Automation Framework  
+🔮 Advanced Agent Collaboration  
+
 
 ---
 
 # 🤝 Contributing
 
-Contributions are welcome.
+Contributions are welcome!
 
-Develop new agents, plugins, features, and improvements.
+You can help improve Nexora by:
+
+- Building new AI agents
+- Improving UI/UX
+- Adding new integrations
+- Optimizing performance
+- Fixing bugs
+- Suggesting new features
+- Improving documentation
+
 
 ---
 
 # 📜 License
 
-MIT License
+This project is licensed under the **MIT License**.
+
+You are free to use, modify, and distribute this software according to the license terms.
+
 
 ---
 
 <div align="center">
 
-## Your Machine.Your Data.Your Intelligence.
-
-**Welcome to the AI Operating System Era 🚀**
+**Building the future of personal AI 🚀**
 
 </div>
