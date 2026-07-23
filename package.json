@@ -1,0 +1,96 @@
+{
+  "name": "nexora-desktop",
+  "productName": "Nexora AI OS",
+  "version": "1.0.0",
+  "description": "Advanced Local-First AI Operating System powered by Ollama",
+  "author": {
+    "name": "Nexora Team",
+    "email": "support@nexora.local"
+  },
+  "private": true,
+  "main": "electron/main.js",
+  "homepage": "./",
+  "scripts": {
+    "electron:dev": "concurrently \"npm run frontend:dev\" \"wait-on http://localhost:3000 && electron .\"",
+    "frontend:dev": "cd frontend && npm.cmd run dev",
+    "frontend:build": "cd frontend && npm.cmd run build",
+    "electron:build": "npm run frontend:build && electron-builder",
+    "electron:start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "npm run frontend:build && electron-builder --win",
+    "dist:mac": "npm run frontend:build && electron-builder --mac",
+    "dist:linux": "npm run frontend:build && electron-builder --linux"
+  },
+  "dependencies": {
+    "electron-store": "^8.1.0",
+    "electron-updater": "^6.1.7"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "electron": "^29.1.0",
+    "electron-builder": "^24.9.1",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "ai.nexora.desktop",
+    "productName": "Nexora AI OS",
+    "copyright": "Copyright © 2025 Nexora Team",
+    "icon": "electron/assets/icon",
+    "directories": {
+      "output": "dist-electron",
+      "buildResources": "electron/assets"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/dist/**/*",
+      "backend/**/*",
+      "!backend/.venv/**/*",
+      "!backend/__pycache__/**/*",
+      "!backend/**/__pycache__/**/*",
+      "!**/node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!.venv/**",
+          "!**/__pycache__/**",
+          "!*.pyc"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "electron/assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "electron/assets/icon.icns",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "electron/assets/icon.png",
+      "category": "Office"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nexora AI OS",
+      "installerIcon": "electron/assets/icon.ico",
+      "uninstallerIcon": "electron/assets/icon.ico",
+      "installerHeaderIcon": "electron/assets/icon.ico"
+    },
+    "publish": null
+  }
+}

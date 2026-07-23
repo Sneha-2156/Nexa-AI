@@ -1,0 +1,87 @@
+import os
+import shutil
+from typing import Dict, Any
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+
+from app.database.session import get_db
+from app.database.models import Document, DocumentChunk  # noqa: F401
+from app.services.rag_service import rag_service
+from app.core.config import settings
+
+router = APIRouter(prefix="/knowledge", tags=["Knowledge Vault"])
+
+@router.get("/documents")
+async def list_documents(db: AsyncSession = Depends(get_db)):
+    stmt = select(Document).order_by(Document.upload_date.desc())
+    res = await db.execute(stmt)
+    docs = res.scalars().all()
+    return docs
+
+@router.post("/upload")
+async def upload_document(
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db)
+):
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="Filename required")
+        
+    file_path = os.path.join(settings.UPLOAD_DIR, file.filename)
+    
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+        
+    file_size = os.path.getsize(file_path)
+    file_ext = os.path.splitext(file.filename)[1].lstrip(".").lower() or "txt"
+    
+    doc = Document(
+        filename=file.filename,
+        file_type=file_ext,
+        file_size=file_size,
+        filepath=file_path
+    )
+    db.add(doc)
+    await db.commit()
+    await db.refresh(doc)
+    
+    # Process text & generate embeddings
+    chunk_count = await rag_service.process_and_index_document(db, doc)
+    
+    return {
+        "message": "Document uploaded and indexed successfully",
+        "document": {
+            "id": doc.id,
+            "filename": doc.filename,
+            "chunk_count": chunk_count,
+            "file_size": file_size
+        }
+    }
+
+@router.post("/search")
+async def search_vault(
+    payload: Dict[str, Any],
+    db: AsyncSession = Depends(get_db)
+):
+    query = payload.get("query", "")
+    top_k = payload.get("top_k", 4)
+    if not query:
+        return []
+    results = await rag_service.search_relevant_chunks(db, query, top_k=top_k)
+    return results
+
+@router.delete("/documents/{doc_id}")
+async def delete_document(doc_id: str, db: AsyncSession = Depends(get_db)):
+    doc = await db.get(Document, doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+        
+    if os.path.exists(doc.filepath): # pyright: ignore[reportArgumentType]
+        try:
+            os.remove(doc.filepath) # pyright: ignore[reportArgumentType]
+        except Exception:
+            pass
+            
+    await db.delete(doc)
+    await db.commit()
+    return {"message": "Document deleted"}
