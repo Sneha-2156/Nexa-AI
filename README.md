@@ -1,8 +1,5 @@
 # 🌌 Nexora AI OS
 
-<p align="center">
-  <img src="assets/nexora-banner.png" alt="Nexora AI OS Banner"/>
-</p>
 
 <h3 align="center">
 Your Private Local-First AI Workspace
