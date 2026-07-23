@@ -493,11 +493,9 @@ MIT License
 
 <div align="center">
 
-# 🌌 Nexora AI OS
+# 🌌 Nexora AI 
 
-## Your Machine.
-## Your Data.
-## Your Intelligence.
+## Your Machine.## Your Data.## Your Intelligence.
 
 **Welcome to the AI Operating System Era 🚀**
 
