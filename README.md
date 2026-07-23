@@ -1,4 +1,4 @@
-# 🌌 Nexora AI OS
+# 🌌 Nexora AI
 
 
 <h3 align="center">
@@ -372,7 +372,7 @@ Features:
 
 ---
 
-# 🔐 Privacy First Architecture
+# 🔐 Architecture
 
 Nexora follows a local-first approach.
 
@@ -493,9 +493,7 @@ MIT License
 
 <div align="center">
 
-# 🌌 Nexora AI 
-
-## Your Machine.## Your Data.## Your Intelligence.
+## Your Machine.Your Data.Your Intelligence.
 
 **Welcome to the AI Operating System Era 🚀**
 
