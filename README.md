@@ -1,4 +1,4 @@
-# 🌌 Nexora AI OS
+# 🌌 Nexa AI 
 
 
 <h3 align="center">
@@ -26,7 +26,7 @@ and productivity tools into one powerful workspace.
 
 # 🚀 Overview
 
-**Nexora AI OS** is a local-first artificial intelligence platform designed to turn your computer into a private AI workspace.
+**Nexa AI ** is a local-first artificial intelligence platform designed to turn your computer into a private AI workspace.
 
 It combines conversational AI, personal memory, document understanding, intelligent agents, and productivity features while keeping your data on your own device.
 
@@ -262,7 +262,7 @@ Features:
 
 # 🔐 Privacy First
 
-Nexora follows a local-first architecture.
+Nexa follows a local-first architecture.
 
 Your:
 
@@ -285,7 +285,7 @@ Your computer becomes your personal AI server.
 
 # 📂 Project Structure 
 
-Nexora-AI-OS/
+Nexa-AI/
 ├── backend/   
 ├── frontend/ 
 ├── docker-compose.yml 
