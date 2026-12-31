@@ -40,7 +40,9 @@ const BACKEND_DIR = app.isPackaged
   ? path.join(process.resourcesPath, 'backend')
   : path.join(ROOT_DIR, 'backend');
 
-const FRONTEND_DIST = path.join(ROOT_DIR, 'frontend', 'dist', 'index.html');
+const FRONTEND_DIST_DIR = app.isPackaged
+  ? path.join(process.resourcesPath, 'frontend', 'dist')
+  : path.join(ROOT_DIR, 'frontend', 'dist');
 
 // ─── Utility: Poll HTTP ───────────────────────────────────────────────────────
 function pollUrl(url, maxAttempts = 40, intervalMs = 500) {
@@ -91,7 +93,9 @@ async function startBackend() {
       DATABASE_URL: `sqlite+aiosqlite:///${path.join(app.getPath('userData'), 'nexa.db')}`,
       UPLOAD_DIR: path.join(app.getPath('userData'), 'uploads'),
       VECTOR_DIR: path.join(app.getPath('userData'), 'vectorstore'),
-      OLLAMA_BASE_URL: store.get('ollamaUrl', 'http://localhost:11434')
+      OLLAMA_BASE_URL: store.get('ollamaUrl', 'http://localhost:11434'),
+      SERVE_FRONTEND: '1',
+      FRONTEND_DIST_DIR: FRONTEND_DIST_DIR
     };
 
     // Ensure data dirs
@@ -189,7 +193,7 @@ function createMainWindow() {
   if (isDev) {
     mainWindow.loadURL('http://localhost:3000');
   } else {
-    mainWindow.loadFile(FRONTEND_DIST);
+    mainWindow.loadURL(`http://127.0.0.1:${BACKEND_PORT}/`);
   }
 
   // Window events

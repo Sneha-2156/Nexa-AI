@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, FileText, PenTool, Terminal, CheckSquare, Plus, Play, Sparkles, Trash2, CheckCircle2, Circle } from 'lucide-react';
+import { Briefcase, FileText, PenTool, CheckSquare, Plus, Sparkles, Trash2, CheckCircle2, Circle } from 'lucide-react';
 import { api } from '../../services/api';
 import { NoteItem, TaskItem } from '../../types';
 
 export const WorkspaceView: React.FC = () => {
-  const [subTab, setSubTab] = useState<'notes' | 'writer' | 'playground' | 'tasks'>('notes');
+  const [subTab, setSubTab] = useState<'notes' | 'writer' | 'tasks'>('notes');
 
   // Notes state
   const [notes, setNotes] = useState<NoteItem[]>([]);
@@ -17,11 +17,6 @@ export const WorkspaceView: React.FC = () => {
   const [writerTopic, setWriterTopic] = useState('');
   const [writerTone, setWriterTone] = useState('professional');
   const [writerPrompt, setWriterPrompt] = useState('');
-
-  // Playground state
-  const [code, setCode] = useState(`def fibonacci(n):\n    a, b = 0, 1\n    result = []\n    for _ in range(n):\n        result.append(a)\n        a, b = b, a + b\n    return result\n\nprint("Fibonacci Series (First 10):", fibonacci(10))`);
-  const [codeOutput, setCodeOutput] = useState<any>(null);
-  const [runningCode, setRunningCode] = useState(false);
 
   // Tasks state
   const [tasks, setTasks] = useState<TaskItem[]>([]);
@@ -76,14 +71,6 @@ export const WorkspaceView: React.FC = () => {
     }
   };
 
-  const handleRunCode = async () => {
-    setCodeOutput({
-      success: false,
-      stdout: '',
-      stderr: 'Server-side code execution is disabled for security.'
-    });
-  };
-
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTaskTitle.trim()) return;
@@ -110,7 +97,6 @@ export const WorkspaceView: React.FC = () => {
           {[
             { id: 'notes', label: 'AI Notes', icon: FileText },
             { id: 'writer', label: 'AI Writer', icon: PenTool },
-            { id: 'playground', label: 'Code Sandbox', icon: Terminal },
             { id: 'tasks', label: 'Task Kanban', icon: CheckSquare }
           ].map(tab => {
             const Icon = tab.icon;
@@ -269,56 +255,7 @@ export const WorkspaceView: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 3: CODE PLAYGROUND */}
-        {subTab === 'playground' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
-            <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-300 flex items-center space-x-2">
-                  <Terminal className="w-4 h-4 text-emerald-400" />
-                  <span>Python Captive Runner</span>
-                </span>
-                <button
-                  onClick={handleRunCode}
-                  disabled={runningCode}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  <span>{runningCode ? 'Executing...' : 'Run Code'}</span>
-                </button>
-              </div>
-
-              <textarea
-                rows={16}
-                value={code}
-                onChange={e => setCode(e.target.value)}
-                className="w-full glass-input text-xs rounded-xl p-4 text-emerald-300 outline-none font-mono bg-slate-950/80"
-              />
-            </div>
-
-            <div className="glass-panel p-6 rounded-2xl space-y-3 flex flex-col">
-              <span className="text-xs font-semibold text-slate-300">Execution Output</span>
-              <div className="flex-1 p-4 rounded-xl bg-slate-950 font-mono text-xs border border-slate-800 overflow-y-auto space-y-2">
-                {codeOutput ? (
-                  <>
-                    <div className="text-emerald-400 font-semibold">STDOUT:</div>
-                    <pre className="text-slate-300 whitespace-pre-wrap">{codeOutput.stdout}</pre>
-                    {codeOutput.stderr && (
-                      <>
-                        <div className="text-rose-400 font-semibold mt-2">STDERR:</div>
-                        <pre className="text-rose-300 whitespace-pre-wrap">{codeOutput.stderr}</pre>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <span className="text-slate-600">Click 'Run Code' to execute Python snippet safely locally.</span>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 4: TASK KANBAN */}
+        {/* TAB 3: TASK KANBAN */}
         {subTab === 'tasks' && (
           <div className="space-y-6">
             <form onSubmit={handleAddTask} className="flex space-x-2 max-w-xl">

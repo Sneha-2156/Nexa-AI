@@ -33,23 +33,21 @@ class MemoryService:
         return memory
 
     async def extract_and_store_facts(self, db: AsyncSession, user_message: str, conversation_id: str):
-        # Quick rule-based fact detection
+        # Clause-aware rule-based fact detection
         patterns = [
-            (r"my name is ([A-Za-z0-9_ ]+)", "preference", "User's name is {0}"),
-            (r"i (?:like|love|prefer) ([A-Za-z0-9_ ]+)", "preference", "User prefers {0}"),
-            (r"i am (?:a|an) ([A-Za-z0-9_ ]+)", "fact", "User is a {0}"),
-            (r"i work (?:as|at) ([A-Za-z0-9_ ]+)", "fact", "User works at/as {0}"),
-            (r"my goal is to ([A-Za-z0-9_ ]+)", "goal", "User's goal: {0}")
+            (r"\bmy name is ([a-z0-9_ ]+?)(?=\s*(?:,|;|\.|!|\?|\band\b|\bbut\b|\bso\b|\bbecause\b|$))", "preference", "User's name is {0}"),
+            (r"\bi (?:like|love|prefer) ([a-z0-9_ ]+?)(?=\s*(?:,|;|\.|!|\?|\band\b|\bbut\b|\bso\b|\bbecause\b|$))", "preference", "User prefers {0}"),
+            (r"\bi am (?:a|an) ([a-z0-9_ ]+?)(?=\s*(?:,|;|\.|!|\?|\band\b|\bbut\b|\bso\b|\bbecause\b|$))", "fact", "User is a {0}"),
+            (r"\bi work (?:as|at) ([a-z0-9_ ]+?)(?=\s*(?:,|;|\.|!|\?|\band\b|\bbut\b|\bso\b|\bbecause\b|$))", "fact", "User works at/as {0}"),
+            (r"\bmy goal is to ([a-z0-9_ ]+?)(?=\s*(?:,|;|\.|!|\?|\band\b|\bbut\b|\bso\b|\bbecause\b|$))", "goal", "User's goal: {0}")
         ]
-        
+
         lower_msg = user_message.lower()
         for pattern, cat, template in patterns:
-            match = re.search(pattern, lower_msg)
-            if match:
+            for match in re.finditer(pattern, lower_msg):
                 extracted_val = match.group(1).strip()
-                if len(extracted_val) > 2:
+                if len(extracted_val) > 1:
                     fact_str = template.format(extracted_val)
-                    # Check if already exists
                     stmt = select(MemoryItem).where(MemoryItem.content == fact_str)
                     res = await db.execute(stmt)
                     if not res.scalars().first():

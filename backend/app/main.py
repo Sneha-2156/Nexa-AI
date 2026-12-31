@@ -1,5 +1,8 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 
 from app.core.config import settings
@@ -47,15 +50,27 @@ app.include_router(agents.router, prefix=settings.API_V1_STR)
 app.include_router(workspace.router, prefix=settings.API_V1_STR)
 app.include_router(dev.router, prefix=settings.API_V1_STR)
 
-@app.get("/")
-async def root():
-    return {
-        "status": "online",
-        "system": settings.PROJECT_NAME,
-        "version": settings.VERSION,
-        "docs_url": "/docs",
-        "api_v1": settings.API_V1_STR
-    }
+_frontend_dist = os.getenv("FRONTEND_DIST_DIR", "")
+_serve_frontend = os.getenv("SERVE_FRONTEND") == "1" and _frontend_dist and os.path.isfile(os.path.join(_frontend_dist, "index.html"))
+
+if _serve_frontend:
+    _assets_dir = os.path.join(_frontend_dist, "assets")
+    if os.path.isdir(_assets_dir):
+        app.mount("/assets", StaticFiles(directory=_assets_dir), name="assets")
+
+    @app.get("/")
+    async def serve_spa():
+        return FileResponse(os.path.join(_frontend_dist, "index.html"))
+else:
+    @app.get("/")
+    async def root():
+        return {
+            "status": "online",
+            "system": settings.PROJECT_NAME,
+            "version": settings.VERSION,
+            "docs_url": "/docs",
+            "api_v1": settings.API_V1_STR
+        }
 
 if __name__ == "__main__":
     import uvicorn

@@ -88,6 +88,49 @@ body {
   border-color: rgba(24, 24, 27, 0.1);
 }
 
+/* Light-mode contrast & surface polish for sub-pages */
+.light h2.text-white,
+.light h3.text-white,
+.light h4.text-white,
+.light span.text-white,
+.light div.text-white {
+  color: #09090b;
+}
+
+.light .text-slate-200,
+.light .text-slate-300 {
+  color: #3f3f46;
+}
+
+.light .text-slate-400 {
+  color: #52525b;
+}
+
+.light .text-indigo-300,
+.light .text-violet-300 {
+  color: #6d28d9;
+}
+
+.light .border-slate-800,
+.light .border-slate-800\/60,
+.light .border-slate-800\/40,
+.light .border-slate-700\/60 {
+  border-color: rgba(24, 24, 27, 0.08);
+}
+
+.light .bg-slate-900\/60,
+.light .bg-slate-900\/80,
+.light .bg-slate-950\/80,
+.light .bg-slate-950 {
+  background-color: rgba(244, 244, 248, 0.9);
+  color: #18181b;
+}
+
+.light select.bg-slate-900 {
+  background-color: #ffffff;
+  color: #18181b;
+}
+
 /* Translucent Cosmic Glass */
 .glass-panel {
   background: var(--glass-bg);

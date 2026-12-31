@@ -21,6 +21,6 @@ async def update_ollama_config(payload: Dict[str, Any] = Body(...)):
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise HTTPException(status_code=400, detail="Valid http:// or https:// Ollama URL required")
-    ollama_service.base_url = url
+    ollama_service.set_base_url(url)
     is_online = await ollama_service.check_availability()
     return {"ollama_url": ollama_service.base_url, "is_ollama_online": is_online}

@@ -1,12 +1,23 @@
+import os
+import tempfile
+
+# Isolate tests from the real database and upload/vector directories
+_TEST_TMP_DIR = tempfile.mkdtemp(prefix="nexa_test_")
+os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{os.path.join(_TEST_TMP_DIR, 'test_nexa.db')}"
+os.environ["UPLOAD_DIR"] = os.path.join(_TEST_TMP_DIR, "uploads")
+os.environ["VECTOR_DIR"] = os.path.join(_TEST_TMP_DIR, "vectorstore")
+
 import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
 from app.main import app
 from app.database.session import init_db
 
+
 @pytest_asyncio.fixture(autouse=True)
 async def setup_db():
     await init_db()
+
 
 @pytest.mark.asyncio
 async def test_root():
@@ -15,6 +26,7 @@ async def test_root():
     assert response.status_code == 200
     assert response.json()["status"] == "online"
 
+
 @pytest.mark.asyncio
 async def test_list_models():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
@@ -22,6 +34,7 @@ async def test_list_models():
     assert response.status_code == 200
     data = response.json()
     assert "models" in data
+
 
 @pytest.mark.asyncio
 async def test_list_agents():
@@ -56,7 +69,6 @@ async def test_dev_test_api_blocks_internal_urls():
 
 @pytest.mark.asyncio
 async def test_upload_sanitizes_traversal_filename():
-    import os
     from app.core.config import settings
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post(
@@ -80,13 +92,68 @@ async def test_models_config_validation():
 
 
 @pytest.mark.asyncio
-async def test_memory_privacy_filtering():
+async def test_memory_privacy_and_clause_extraction():
     from app.database.session import AsyncSessionLocal
     from app.services.memory_service import memory_service
     async with AsyncSessionLocal() as session:
         await memory_service.add_memory(session, "User likes dark mode", privacy_level="normal")
         await memory_service.add_memory(session, "Secret API token", privacy_level="sensitive")
+        await memory_service.extract_and_store_facts(session, "my name is sam and i like tea", "conv-1")
         active = await memory_service.get_active_memories(session)
         contents = [m.content for m in active]
         assert "User likes dark mode" in contents
         assert "Secret API token" not in contents
+        assert "User's name is sam" in contents
+        assert "User prefers tea" in contents
+        assert "User's name is sam and i like tea" not in contents
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_raises_on_unreachable_ollama_and_formats_system_message(monkeypatch):
+    from app.services.ollama_service import OllamaService
+    svc = OllamaService()
+    svc.base_url = "http://127.0.0.1:1"  # unreachable port
+
+    with pytest.raises(RuntimeError, match="Ollama error|Cannot reach Ollama"):
+        async for _ in svc.chat_stream(
+            messages=[{"role": "user", "content": "hi"}],
+            model="missing-model",
+            system="You are a test system.",
+        ):
+            pass
+
+    captured = {}
+
+    class DummyStream:
+        status_code = 200
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            return False
+        async def aiter_lines(self):
+            yield '{"message": {"content": "ok"}, "done": true}'
+
+    class DummyClient:
+        def __init__(self, *args, **kwargs):
+            pass
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            return False
+        def stream(self, method, url, json=None):
+            captured["payload"] = json
+            return DummyStream()
+
+    monkeypatch.setattr("app.services.ollama_service.httpx.AsyncClient", DummyClient)
+    chunks = []
+    async for chunk in svc.chat_stream(
+        messages=[{"role": "user", "content": "hi"}],
+        model="llama3",
+        system="System prompt here",
+    ):
+        chunks.append(chunk)
+
+    assert chunks == ["ok"]
+    assert "system" not in captured["payload"]
+    assert captured["payload"]["messages"][0] == {"role": "system", "content": "System prompt here"}
+    assert captured["payload"]["messages"][1] == {"role": "user", "content": "hi"}

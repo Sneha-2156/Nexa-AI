@@ -1,5 +1,8 @@
 import json
-import asyncio
+import os
+import re
+import hashlib
+import math
 import httpx
 from typing import AsyncGenerator, List, Dict, Any, Optional
 from app.core.config import settings
@@ -12,9 +15,44 @@ FALLBACK_MODELS = [
     {"name": "deepseek-r1:latest", "details": {"parameter_size": "7B", "family": "deepseek"}}
 ]
 
+
+def _config_file_path() -> str:
+    data_root = os.path.dirname(os.path.abspath(settings.UPLOAD_DIR))
+    os.makedirs(data_root, exist_ok=True)
+    return os.path.join(data_root, "runtime_config.json")
+
+
 class OllamaService:
     def __init__(self):
-        self.base_url = settings.OLLAMA_BASE_URL.rstrip('/')
+        self.base_url = self._load_base_url()
+
+    def _load_base_url(self) -> str:
+        cfg_path = _config_file_path()
+        if os.path.exists(cfg_path):
+            try:
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    if data.get("ollama_url"):
+                        return str(data["ollama_url"]).rstrip("/")
+            except Exception:
+                pass
+        return settings.OLLAMA_BASE_URL.rstrip("/")
+
+    def set_base_url(self, url: str) -> str:
+        cleaned = url.strip().rstrip("/")
+        self.base_url = cleaned
+        cfg_path = _config_file_path()
+        data = {}
+        if os.path.exists(cfg_path):
+            try:
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            except Exception:
+                data = {}
+        data["ollama_url"] = cleaned
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        return cleaned
 
     async def check_availability(self) -> bool:
         try:
@@ -47,16 +85,13 @@ class OllamaService:
                     return res.json().get("embedding", [])
         except Exception:
             pass
-        
+
         # Local deterministic feature-hashed bag-of-words fallback (128-dim)
-        import hashlib
-        import math
-        import re
         vec = [0.0] * 128
         tokens = re.findall(r"[a-z0-9_]+", text.lower())
         for tok in tokens:
-            digest = hashlib.md5(tok.encode('utf-8')).digest()
-            idx = int.from_bytes(digest[:2], 'big') % 128
+            digest = hashlib.md5(tok.encode("utf-8")).digest()
+            idx = int.from_bytes(digest[:2], "big") % 128
             sign = 1.0 if (digest[2] & 1) == 0 else -1.0
             vec[idx] += sign
         norm = math.sqrt(sum(v * v for v in vec)) or 1.0
@@ -69,60 +104,44 @@ class OllamaService:
         system: Optional[str] = None,
         temperature: float = 0.7
     ) -> AsyncGenerator[str, None]:
+        chat_messages = (
+            [{"role": "system", "content": system}, *messages]
+            if system
+            else list(messages)
+        )
         payload = {
             "model": model,
-            "messages": messages,
+            "messages": chat_messages,
             "stream": True,
             "options": {"temperature": temperature}
         }
-        if system:
-            payload["system"] = system
 
-        is_ollama_online = await self.check_availability()
+        try:
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                async with client.stream("POST", f"{self.base_url}/api/chat", json=payload) as response:
+                    if response.status_code != 200:
+                        err_bytes = await response.aread()
+                        err_text = err_bytes.decode("utf-8", errors="ignore").strip()
+                        raise RuntimeError(
+                            f"Ollama error ({response.status_code}) for model '{model}': {err_text or 'Request failed'}"
+                        )
 
-        if is_ollama_online:
-            try:
-                async with httpx.AsyncClient(timeout=60.0) as client:
-                    async with client.stream("POST", f"{self.base_url}/api/chat", json=payload) as response:
-                        if response.status_code == 200:
-                            async for line in response.aiter_lines():
-                                if not line:
-                                    continue
-                                try:
-                                    data = json.loads(line)
-                                    chunk = data.get("message", {}).get("content", "")
-                                    if chunk:
-                                        yield chunk
-                                    if data.get("done", False):
-                                        break
-                                except json.JSONDecodeError:
-                                    continue
-                            return
-            except Exception as e:
-                yield f"\n[Ollama Connection Warning: {str(e)}. Falling back to local offline mode...]\n\n"
+                    async for line in response.aiter_lines():
+                        if not line:
+                            continue
+                        try:
+                            data = json.loads(line)
+                            if data.get("error"):
+                                raise RuntimeError(str(data["error"]))
+                            chunk = data.get("message", {}).get("content", "")
+                            if chunk:
+                                yield chunk
+                            if data.get("done", False):
+                                break
+                        except json.JSONDecodeError:
+                            continue
+        except httpx.HTTPError as exc:
+            raise RuntimeError(f"Cannot reach Ollama at {self.base_url}: {exc}") from exc
 
-        # Fallback simulation response generator if Ollama service is unavailable locally
-        last_user_msg = ""
-        for m in reversed(messages):
-            if m.get("role") == "user":
-                last_user_msg = m.get("content", "")
-                break
-
-        simulated_response = self._generate_fallback_text(last_user_msg, model)
-        
-        for word in simulated_response.split(" "):
-            yield word + " "
-            await asyncio.sleep(0.03)
-
-    def _generate_fallback_text(self, prompt: str, model: str) -> str:
-        prompt_lower = prompt.lower()
-        if "hello" in prompt_lower or "hi" in prompt_lower:
-            return f"Hello! I am Nexa AI running locally with model **{model}**. How can I assist you in your workspace today?"
-        elif "code" in prompt_lower or "python" in prompt_lower or "debug" in prompt_lower:
-            return f"Here is a solution crafted by Nexa AI Coding Agent ({model}):\n\n```python\ndef solve_problem(data):\n    # Nexa AI Local Execution\n    processed = [x * 2 for x in data]\n    return processed\n\nprint(solve_problem([1, 2, 3, 4]))\n```\n\nThis runs completely offline on your local machine."
-        elif "summarize" in prompt_lower or "summary" in prompt_lower:
-            return f"**Nexa AI Key Insights Summary ({model})**:\n1. Local-first architecture guarantees 100% privacy.\n2. Knowledge vault enables RAG semantic search across your documents.\n3. Personal memory remembers key context across sessions."
-        else:
-            return f"Thank you for your prompt: *'{prompt}'*.\n\nNexa AI is running in **Local-First Mode** (Model: `{model}`). All your conversations, knowledge files, and memory tokens are stored safely on your machine without external cloud API leaks."
 
 ollama_service = OllamaService()

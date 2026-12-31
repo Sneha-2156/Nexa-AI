@@ -68,7 +68,7 @@ export const AgentHub: React.FC = () => {
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition-all"
+          className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium shadow-[0_4px_18px_rgba(139,92,246,0.25)] transition-all"
         >
           <Plus className="w-4 h-4" />
           <span>Create Custom Agent</span>
@@ -82,39 +82,39 @@ export const AgentHub: React.FC = () => {
           return (
             <div
               key={agent.id}
-              className="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-indigo-500/40 transition-all flex flex-col justify-between space-y-4"
+              className="glass-panel p-6 rounded-2xl border border-zinc-200/80 dark:border-white/[0.08] hover:border-violet-400/40 transition-all flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
-                    <div className="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                    <div className="w-11 h-11 rounded-2xl bg-violet-500/12 border border-violet-400/25 flex items-center justify-center text-violet-600 dark:text-violet-300">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-white">{agent.name}</h3>
-                      <span className="text-xs font-mono text-indigo-300">{agent.role}</span>
+                      <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{agent.name}</h3>
+                      <span className="text-xs font-mono text-violet-600 dark:text-violet-300">{agent.role}</span>
                     </div>
                   </div>
 
                   {agent.is_custom && (
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-400/25">
                       Custom
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed">{agent.description}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{agent.description}</p>
               </div>
 
-              <div className="pt-3 border-t border-slate-800/60 flex items-center justify-between">
-                <div className="text-[11px] font-mono text-slate-500 flex items-center space-x-1">
+              <div className="pt-3 border-t border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-between">
+                <div className="text-[11px] font-mono text-zinc-500 flex items-center space-x-1">
                   <Sliders className="w-3 h-3" />
                   <span>Temp: {agent.temperature}</span>
                 </div>
 
                 <button
                   onClick={() => handleLaunch(agent)}
-                  className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-semibold transition-all active:scale-95"
+                  className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-600 text-violet-700 dark:text-violet-200 hover:text-white border border-violet-400/30 text-xs font-medium transition-all active:scale-95"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>Launch Agent</span>
