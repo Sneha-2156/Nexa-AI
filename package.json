@@ -12,8 +12,8 @@
   "homepage": "./",
   "scripts": {
     "electron:dev": "concurrently \"npm run frontend:dev\" \"wait-on http://localhost:3000 && electron .\"",
-    "frontend:dev": "cd frontend && npm.cmd run dev",
-    "frontend:build": "cd frontend && npm.cmd run build",
+    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build",
     "electron:build": "npm run frontend:build && electron-builder",
     "electron:start": "electron .",
     "pack": "electron-builder --dir",

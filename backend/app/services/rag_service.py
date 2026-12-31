@@ -98,6 +98,12 @@ class RAGService:
         return len(chunks), used_fallback
 
     async def reindex_all_documents(self, db: AsyncSession) -> Tuple[int, bool]:
+        _, probe_fallback = await ollama_service.generate_embedding_with_status("reindex healthcheck")
+        if probe_fallback:
+            raise RuntimeError(
+                f"Cannot re-index while Ollama embedding model '{ollama_service.base_url}' / 'nomic-embed-text' is unavailable."
+            )
+
         stmt = select(Document)
         res = await db.execute(stmt)
         docs = res.scalars().all()
@@ -119,8 +125,9 @@ class RAGService:
         self,
         db: AsyncSession,
         query: str,
-        top_k: int = 4
-    ) -> Tuple[List[Dict[str, Any]], bool]:
+        top_k: int = 4,
+        min_score: float = 0.25,
+    ) -> Tuple[List[Dict[str, Any]], bool, bool]:
         query_emb, used_fallback = await ollama_service.generate_embedding_with_status(query)
 
         # Fetch all chunks
@@ -129,22 +136,27 @@ class RAGService:
         rows = result.all()
 
         scored_chunks = []
+        has_dimension_mismatch = False
         for chunk, filename in rows:
             if chunk.embedding and len(chunk.embedding) == len(query_emb):
                 score = cosine_similarity(query_emb, chunk.embedding)
             else:
-                score = 0.5 if any(word.lower() in chunk.content.lower() for word in query.split()) else 0.1
+                if chunk.embedding:
+                    has_dimension_mismatch = True
+                query_words = [w.lower() for w in query.split() if len(w) > 2]
+                score = 0.3 if any(word in chunk.content.lower() for word in query_words) else 0.0
 
-            scored_chunks.append({
-                "chunk_id": chunk.id,
-                "document_id": chunk.document_id,
-                "filename": filename,
-                "content": chunk.content,
-                "score": round(score, 4)
-            })
+            if score >= min_score:
+                scored_chunks.append({
+                    "chunk_id": chunk.id,
+                    "document_id": chunk.document_id,
+                    "filename": filename,
+                    "content": chunk.content,
+                    "score": round(score, 4)
+                })
 
         scored_chunks.sort(key=lambda x: x["score"], reverse=True)
-        return scored_chunks[:top_k], used_fallback
+        return scored_chunks[:top_k], used_fallback, has_dimension_mismatch
 
     async def search_relevant_chunks(
         self,
@@ -152,7 +164,7 @@ class RAGService:
         query: str,
         top_k: int = 4
     ) -> List[Dict[str, Any]]:
-        results, _ = await self.search_relevant_chunks_with_status(db, query, top_k=top_k)
+        results, _, _ = await self.search_relevant_chunks_with_status(db, query, top_k=top_k)
         return results
 
     def build_rag_prompt(self, query: str, chunks: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:

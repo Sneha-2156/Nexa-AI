@@ -39,8 +39,8 @@ export const KnowledgeVault: React.FC = () => {
       const res = await api.reindexVault();
       setVaultWarning(res.warning || null);
       await fetchDocuments();
-    } catch (err) {
-      console.error('Failed to re-index documents:', err);
+    } catch (err: any) {
+      setVaultWarning(err?.message || 'Failed to re-index documents.');
     } finally {
       setReindexing(false);
     }

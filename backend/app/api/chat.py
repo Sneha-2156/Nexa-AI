@@ -167,11 +167,17 @@ async def send_message_stream(
     # 2. Build context
     sources = []
     effective_prompt = user_text
-    
+    rag_warnings = []
+
     if use_rag:
-        relevant_chunks = await rag_service.search_relevant_chunks(db, user_text, top_k=3)
+        relevant_chunks, used_fallback, has_mismatch = await rag_service.search_relevant_chunks_with_status(db, user_text, top_k=3)
+        if used_fallback:
+            rag_warnings.append("Knowledge Vault embeddings unavailable; using keyword fallback.")
+        if has_mismatch:
+            rag_warnings.append("Some documents use older embeddings; re-index in Knowledge Vault.")
         if relevant_chunks:
             effective_prompt, sources = rag_service.build_rag_prompt(user_text, relevant_chunks)
+    rag_warning = " ".join(rag_warnings) if rag_warnings else None
 
     # Fetch prior conversation history
     m_stmt = select(Message).where(Message.conversation_id == conv_id).order_by(Message.timestamp.asc())
@@ -202,7 +208,7 @@ async def send_message_stream(
         full_response = ""
         try:
             # Yield metadata header
-            meta = {"type": "metadata", "sources": sources, "model": selected_model}
+            meta = {"type": "metadata", "sources": sources, "model": selected_model, "warning": rag_warning}
             yield f"data: {json.dumps(meta)}\n\n"
             
             async for chunk in ollama_service.chat_stream(

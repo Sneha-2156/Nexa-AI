@@ -186,12 +186,10 @@ Built for developers.
 
 ## Repository Intelligence
 
-Analyze:
+Inspects workspace structure:
 
-- Project structure
-- Dependencies
-- Source code
-- Architecture
+- File tree & extensions
+- File and directory counts
 
 
 ## API Testing Workspace

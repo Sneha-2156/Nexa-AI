@@ -169,18 +169,19 @@ async def test_list_models_empty_when_ollama_offline():
 
 
 @pytest.mark.asyncio
-async def test_knowledge_search_and_reindex_report_fallback_warning():
+async def test_knowledge_search_drops_low_scores_and_reindex_refuses_when_offline():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
-        search_res = await ac.post("/api/v1/knowledge/search", json={"query": "safe test"})
+        await ac.post(
+            "/api/v1/knowledge/upload",
+            files={"file": ("cats.txt", b"Cats purr and sleep on sunny windowsills.", "text/plain")},
+        )
+        search_res = await ac.post("/api/v1/knowledge/search", json={"query": "what is the GDP of France"})
         assert search_res.status_code == 200
         s_data = search_res.json()
         assert s_data["embedding_model"] == "nomic-embed-text"
         assert s_data["used_fallback"] is True
         assert "nomic-embed-text" in (s_data["warning"] or "")
+        assert s_data["results"] == []  # Unrelated 0.0-score document must not be returned
 
         reindex_res = await ac.post("/api/v1/knowledge/reindex")
-        assert reindex_res.status_code == 200
-        r_data = reindex_res.json()
-        assert r_data["embedding_model"] == "nomic-embed-text"
-        assert r_data["used_fallback"] is True
-        assert "nomic-embed-text" in (r_data["warning"] or "")
+        assert reindex_res.status_code == 503

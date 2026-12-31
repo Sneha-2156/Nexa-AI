@@ -90,17 +90,15 @@ async def upload_document(
 
 @router.post("/reindex")
 async def reindex_vault(db: AsyncSession = Depends(get_db)):
-    doc_count, used_fallback = await rag_service.reindex_all_documents(db)
-    warning = (
-        f"Ollama embedding model '{settings.EMBEDDING_MODEL}' unavailable; using keyword fallback."
-        if used_fallback
-        else None
-    )
+    try:
+        doc_count, used_fallback = await rag_service.reindex_all_documents(db)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
     return {
         "reindexed_documents": doc_count,
         "embedding_model": settings.EMBEDDING_MODEL,
         "used_fallback": used_fallback,
-        "warning": warning,
+        "warning": None,
     }
 
 @router.post("/search")
@@ -112,17 +110,17 @@ async def search_vault(
     top_k = payload.get("top_k", 4)
     if not query:
         return {"results": [], "used_fallback": False, "warning": None}
-    results, used_fallback = await rag_service.search_relevant_chunks_with_status(db, query, top_k=top_k)
-    warning = (
-        f"Ollama embedding model '{settings.EMBEDDING_MODEL}' unavailable; results use keyword fallback."
-        if used_fallback
-        else None
-    )
+    results, used_fallback, has_mismatch = await rag_service.search_relevant_chunks_with_status(db, query, top_k=top_k)
+    warnings = []
+    if used_fallback:
+        warnings.append(f"Ollama embedding model '{settings.EMBEDDING_MODEL}' unavailable; results use keyword fallback.")
+    if has_mismatch:
+        warnings.append("Some documents use older embedding dimensions; click 'Re-index All' to update them.")
     return {
         "results": results,
         "embedding_model": settings.EMBEDDING_MODEL,
         "used_fallback": used_fallback,
-        "warning": warning,
+        "warning": " ".join(warnings) if warnings else None,
     }
 
 @router.delete("/documents/{doc_id}")

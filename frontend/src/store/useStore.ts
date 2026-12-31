@@ -26,6 +26,8 @@ interface AppState {
   activeAgentId: string | null;
   useMemory: boolean;
   useRag: boolean;
+  ragWarning: string | null;
+  setRagWarning: (val: string | null) => void;
 
   setActiveConversationId: (id: string | null) => void;
   setActiveAgentId: (id: string | null) => void;
@@ -105,6 +107,8 @@ export const useStore = create<AppState>((set, get) => ({
   activeAgentId: null,
   useMemory: true,
   useRag: true,
+  ragWarning: null,
+  setRagWarning: (val) => set({ ragWarning: val }),
 
   setActiveConversationId: (id) => {
     set({ activeConversationId: id });
@@ -184,7 +188,8 @@ export const useStore = create<AppState>((set, get) => ({
 
     set(state => ({
       currentMessages: [...state.currentMessages, tempUserMsg, tempAsstMsg],
-      isStreaming: true
+      isStreaming: true,
+      ragWarning: null
     }));
 
     try {
@@ -232,6 +237,7 @@ export const useStore = create<AppState>((set, get) => ({
               const data = JSON.parse(trimmed.slice(6));
               if (data.type === 'metadata') {
                 sources = data.sources || [];
+                set({ ragWarning: data.warning || null });
               } else if (data.type === 'content') {
                 fullText += data.delta;
                 set(state => {

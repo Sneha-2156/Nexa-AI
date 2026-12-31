@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Mic, Paperclip, Sparkles, Download, RefreshCw, Square, Bot, FileCode } from 'lucide-react';
+import { Send, Mic, Paperclip, Sparkles, Download, Square, Bot, FileCode, AlertTriangle } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { MessageItem } from './MessageItem';
 import { useSpeech } from '../../hooks/useSpeech';
@@ -13,7 +13,9 @@ export const ChatArea: React.FC = () => {
     activeAgentId, 
     setActiveAgentId,
     uploadDocument,
-    fetchDocuments
+    fetchDocuments,
+    ragWarning,
+    setRagWarning
   } = useStore();
 
   const [input, setInput] = useState('');
@@ -121,6 +123,17 @@ export const ChatArea: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* RAG Warning Banner */}
+      {ragWarning && (
+        <div className="mx-6 mt-3 flex items-center justify-between px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+          <div className="flex items-center space-x-2">
+            <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>{ragWarning}</span>
+          </div>
+          <button onClick={() => setRagWarning(null)} className="text-amber-300/80 hover:text-amber-200 ml-3">×</button>
+        </div>
+      )}
 
       {/* Messages Scroll Area */}
       <div className="flex-1 overflow-y-auto py-6">
