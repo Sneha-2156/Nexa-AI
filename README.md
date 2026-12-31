@@ -342,11 +342,11 @@ pytest tests/test_api.py -v
 ✅ Conversation History  
 ✅ Personal Memory System  
 ✅ Document Processing & Knowledge Vault (`nomic-embed-text` + Re-index)  
-✅ Electron Desktop Application & Voice Mode  
 ✅ Dark Cosmic Glass & Light Theme  
 
 ## Version 2.0 — Expansion
 
+🚧 Experimental Electron Desktop Application & Voice Mode  
 🚧 Bundled Python Runtime for Standalone Desktop Installer  
 🚧 Plugin System  
 🚧 Advanced AI Agents  

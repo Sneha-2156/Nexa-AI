@@ -82,7 +82,7 @@ class RAGService:
 
         used_fallback = False
         for idx, chunk_str in enumerate(chunks):
-            emb, is_fb = await ollama_service.generate_embedding_with_status(chunk_str)
+            emb, is_fb = await ollama_service.generate_embedding_with_status("search_document: " + chunk_str)
             if is_fb:
                 used_fallback = True
             chunk_obj = DocumentChunk(
@@ -128,7 +128,7 @@ class RAGService:
         top_k: int = 4,
         min_score: float = 0.25,
     ) -> Tuple[List[Dict[str, Any]], bool, bool]:
-        query_emb, used_fallback = await ollama_service.generate_embedding_with_status(query)
+        query_emb, used_fallback = await ollama_service.generate_embedding_with_status("search_query: " + query)
 
         # Fetch all chunks
         stmt = select(DocumentChunk, Document.filename).join(Document, DocumentChunk.document_id == Document.id)
