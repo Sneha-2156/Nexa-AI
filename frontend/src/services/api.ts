@@ -106,13 +106,20 @@ export const api = {
     return res.json();
   },
 
-  async searchVault(query: string): Promise<any[]> {
+  async searchVault(query: string): Promise<{ results: any[]; warning?: string | null; used_fallback?: boolean; embedding_model?: string }> {
     const res = await fetch(`${API_BASE}/knowledge/search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, top_k: 4 }),
     });
-    return res.json();
+    return handleJson(res);
+  },
+
+  async reindexVault(): Promise<{ reindexed_documents: number; warning?: string | null; used_fallback?: boolean; embedding_model?: string }> {
+    const res = await fetch(`${API_BASE}/knowledge/reindex`, {
+      method: 'POST',
+    });
+    return handleJson(res);
   },
 
   async deleteDocument(id: string): Promise<any> {

@@ -76,13 +76,15 @@ class RAGService:
                 
         return text
 
-    async def process_and_index_document(self, db: AsyncSession, document: Document) -> int:
+    async def process_and_index_document(self, db: AsyncSession, document: Document) -> Tuple[int, bool]:
         raw_text = await self.extract_text_from_file(document.filepath, document.file_type)
         chunks = self.chunk_text(raw_text)
-        
-        chunk_objects = []
+
+        used_fallback = False
         for idx, chunk_str in enumerate(chunks):
-            emb = await ollama_service.generate_embedding(chunk_str)
+            emb, is_fb = await ollama_service.generate_embedding_with_status(chunk_str)
+            if is_fb:
+                used_fallback = True
             chunk_obj = DocumentChunk(
                 document_id=document.id,
                 chunk_index=idx,
@@ -90,33 +92,49 @@ class RAGService:
                 embedding=emb
             )
             db.add(chunk_obj)
-            chunk_objects.append(chunk_obj)
-            
+
         document.chunk_count = len(chunks)
         await db.commit()
-        return len(chunks)
+        return len(chunks), used_fallback
 
-    async def search_relevant_chunks(
+    async def reindex_all_documents(self, db: AsyncSession) -> Tuple[int, bool]:
+        stmt = select(Document)
+        res = await db.execute(stmt)
+        docs = res.scalars().all()
+        used_fallback = False
+
+        for doc in docs:
+            del_stmt = select(DocumentChunk).where(DocumentChunk.document_id == doc.id)
+            del_res = await db.execute(del_stmt)
+            for existing_chunk in del_res.scalars().all():
+                await db.delete(existing_chunk)
+            await db.flush()
+            _, doc_fb = await self.process_and_index_document(db, doc)
+            if doc_fb:
+                used_fallback = True
+
+        return len(docs), used_fallback
+
+    async def search_relevant_chunks_with_status(
         self,
         db: AsyncSession,
         query: str,
         top_k: int = 4
-    ) -> List[Dict[str, Any]]:
-        query_emb = await ollama_service.generate_embedding(query)
-        
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        query_emb, used_fallback = await ollama_service.generate_embedding_with_status(query)
+
         # Fetch all chunks
         stmt = select(DocumentChunk, Document.filename).join(Document, DocumentChunk.document_id == Document.id)
         result = await db.execute(stmt)
         rows = result.all()
-        
+
         scored_chunks = []
         for chunk, filename in rows:
-            if chunk.embedding:
+            if chunk.embedding and len(chunk.embedding) == len(query_emb):
                 score = cosine_similarity(query_emb, chunk.embedding)
             else:
-                # String matching fallback boost
                 score = 0.5 if any(word.lower() in chunk.content.lower() for word in query.split()) else 0.1
-            
+
             scored_chunks.append({
                 "chunk_id": chunk.id,
                 "document_id": chunk.document_id,
@@ -124,9 +142,18 @@ class RAGService:
                 "content": chunk.content,
                 "score": round(score, 4)
             })
-            
+
         scored_chunks.sort(key=lambda x: x["score"], reverse=True)
-        return scored_chunks[:top_k]
+        return scored_chunks[:top_k], used_fallback
+
+    async def search_relevant_chunks(
+        self,
+        db: AsyncSession,
+        query: str,
+        top_k: int = 4
+    ) -> List[Dict[str, Any]]:
+        results, _ = await self.search_relevant_chunks_with_status(db, query, top_k=top_k)
+        return results
 
     def build_rag_prompt(self, query: str, chunks: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:
         if not chunks:

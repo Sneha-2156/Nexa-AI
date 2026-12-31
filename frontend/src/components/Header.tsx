@@ -36,8 +36,8 @@ export const Header: React.FC = () => {
                 </option>
               ))
             ) : (
-              <option value="llama3:latest" className="bg-white dark:bg-[#0b0b12] text-zinc-800 dark:text-zinc-200">
-                llama3:latest
+              <option value="" className="bg-white dark:bg-[#0b0b12] text-zinc-500 dark:text-zinc-400">
+                No models found
               </option>
             )}
           </select>

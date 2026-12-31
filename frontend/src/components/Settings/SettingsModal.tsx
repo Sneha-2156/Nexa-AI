@@ -95,7 +95,7 @@ export const SettingsModal: React.FC = () => {
             <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-slate-900/60 border border-slate-800">
               <span className="text-slate-400">Host Connection Status:</span>
               <span className={`font-semibold ${isOllamaOnline ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {isOllamaOnline ? '● Online & Connected' : '● Offline (Local Fallback Active)'}
+                {isOllamaOnline ? '● Online & Connected' : '● Offline'}
               </span>
             </div>
           </div>
@@ -115,11 +115,15 @@ export const SettingsModal: React.FC = () => {
               onChange={e => setSelectedModel(e.target.value)}
               className="w-full glass-input text-xs rounded-xl p-3 bg-slate-900 text-white outline-none"
             >
-              {models.map(m => (
-                <option key={m.name} value={m.name}>
-                  {m.name} ({m.details?.parameter_size || 'Local'})
-                </option>
-              ))}
+              {models.length > 0 ? (
+                models.map(m => (
+                  <option key={m.name} value={m.name}>
+                    {m.name} ({m.details?.parameter_size || 'Local'})
+                  </option>
+                ))
+              ) : (
+                <option value="">No models found</option>
+              )}
             </select>
           </div>
         </div>

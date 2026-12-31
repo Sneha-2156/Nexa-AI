@@ -4,16 +4,8 @@ import re
 import hashlib
 import math
 import httpx
-from typing import AsyncGenerator, List, Dict, Any, Optional
+from typing import AsyncGenerator, List, Dict, Any, Optional, Tuple
 from app.core.config import settings
-
-FALLBACK_MODELS = [
-    {"name": "llama3:latest", "details": {"parameter_size": "8B", "family": "llama"}},
-    {"name": "phi3:latest", "details": {"parameter_size": "3.8B", "family": "phi"}},
-    {"name": "mistral:latest", "details": {"parameter_size": "7B", "family": "mistral"}},
-    {"name": "qwen2:latest", "details": {"parameter_size": "7B", "family": "qwen"}},
-    {"name": "deepseek-r1:latest", "details": {"parameter_size": "7B", "family": "deepseek"}}
-]
 
 
 def _config_file_path() -> str:
@@ -67,22 +59,27 @@ class OllamaService:
             async with httpx.AsyncClient(timeout=3.0) as client:
                 res = await client.get(f"{self.base_url}/api/tags")
                 if res.status_code == 200:
-                    models_data = res.json().get("models", [])
-                    if models_data:
-                        return models_data
+                    return res.json().get("models", [])
         except Exception:
             pass
-        return FALLBACK_MODELS
+        return []
 
-    async def generate_embedding(self, text: str, model: str = "llama3") -> List[float]:
+    async def generate_embedding_with_status(
+        self,
+        text: str,
+        model: Optional[str] = None,
+    ) -> Tuple[List[float], bool]:
+        emb_model = model or settings.EMBEDDING_MODEL
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 res = await client.post(
                     f"{self.base_url}/api/embeddings",
-                    json={"model": model, "prompt": text}
+                    json={"model": emb_model, "prompt": text}
                 )
                 if res.status_code == 200:
-                    return res.json().get("embedding", [])
+                    vec = res.json().get("embedding", [])
+                    if vec:
+                        return vec, False
         except Exception:
             pass
 
@@ -95,7 +92,11 @@ class OllamaService:
             sign = 1.0 if (digest[2] & 1) == 0 else -1.0
             vec[idx] += sign
         norm = math.sqrt(sum(v * v for v in vec)) or 1.0
-        return [v / norm for v in vec]
+        return [v / norm for v in vec], True
+
+    async def generate_embedding(self, text: str, model: Optional[str] = None) -> List[float]:
+        vec, _ = await self.generate_embedding_with_status(text, model=model)
+        return vec
 
     async def chat_stream(
         self,

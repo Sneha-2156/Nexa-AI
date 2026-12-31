@@ -68,16 +68,39 @@ async def upload_document(
     await db.refresh(doc)
     
     # Process text & generate embeddings
-    chunk_count = await rag_service.process_and_index_document(db, doc)
-    
+    chunk_count, used_fallback = await rag_service.process_and_index_document(db, doc)
+    warning = (
+        f"Ollama embedding model '{settings.EMBEDDING_MODEL}' unavailable; using keyword fallback."
+        if used_fallback
+        else None
+    )
+
     return {
         "message": "Document uploaded and indexed successfully",
+        "embedding_model": settings.EMBEDDING_MODEL,
+        "used_fallback": used_fallback,
+        "warning": warning,
         "document": {
             "id": doc.id,
             "filename": doc.filename,
             "chunk_count": chunk_count,
             "file_size": file_size
         }
+    }
+
+@router.post("/reindex")
+async def reindex_vault(db: AsyncSession = Depends(get_db)):
+    doc_count, used_fallback = await rag_service.reindex_all_documents(db)
+    warning = (
+        f"Ollama embedding model '{settings.EMBEDDING_MODEL}' unavailable; using keyword fallback."
+        if used_fallback
+        else None
+    )
+    return {
+        "reindexed_documents": doc_count,
+        "embedding_model": settings.EMBEDDING_MODEL,
+        "used_fallback": used_fallback,
+        "warning": warning,
     }
 
 @router.post("/search")
@@ -88,9 +111,19 @@ async def search_vault(
     query = payload.get("query", "")
     top_k = payload.get("top_k", 4)
     if not query:
-        return []
-    results = await rag_service.search_relevant_chunks(db, query, top_k=top_k)
-    return results
+        return {"results": [], "used_fallback": False, "warning": None}
+    results, used_fallback = await rag_service.search_relevant_chunks_with_status(db, query, top_k=top_k)
+    warning = (
+        f"Ollama embedding model '{settings.EMBEDDING_MODEL}' unavailable; results use keyword fallback."
+        if used_fallback
+        else None
+    )
+    return {
+        "results": results,
+        "embedding_model": settings.EMBEDDING_MODEL,
+        "used_fallback": used_fallback,
+        "warning": warning,
+    }
 
 @router.delete("/documents/{doc_id}")
 async def delete_document(doc_id: str, db: AsyncSession = Depends(get_db)):

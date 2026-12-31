@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Upload, Database, FileText, Trash2, Search, Sparkles, CheckCircle, File } from 'lucide-react';
+import { Upload, Database, FileText, Trash2, Search, Sparkles, RefreshCw, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { api } from '../../services/api';
 
 export const KnowledgeVault: React.FC = () => {
   const { documents, fetchDocuments } = useStore();
   const [uploading, setUploading] = useState(false);
+  const [reindexing, setReindexing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
+  const [vaultWarning, setVaultWarning] = useState<string | null>(null);
 
   useEffect(() => {
     fetchDocuments();
@@ -21,13 +23,27 @@ export const KnowledgeVault: React.FC = () => {
 
     for (let i = 0; i < files.length; i++) {
       try {
-        await api.uploadDocument(files[i]);
+        const res = await api.uploadDocument(files[i]);
+        setVaultWarning(res?.warning || null);
       } catch (err) {
         console.error('Failed to upload document:', err);
       }
     }
     await fetchDocuments();
     setUploading(false);
+  };
+
+  const handleReindex = async () => {
+    setReindexing(true);
+    try {
+      const res = await api.reindexVault();
+      setVaultWarning(res.warning || null);
+      await fetchDocuments();
+    } catch (err) {
+      console.error('Failed to re-index documents:', err);
+    } finally {
+      setReindexing(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -41,8 +57,9 @@ export const KnowledgeVault: React.FC = () => {
     if (!searchQuery.trim()) return;
     setSearching(true);
     try {
-      const results = await api.searchVault(searchQuery.trim());
-      setSearchResults(results);
+      const res = await api.searchVault(searchQuery.trim());
+      setSearchResults(res.results || []);
+      setVaultWarning(res.warning || null);
     } catch (err) {
       console.error(err);
     } finally {
@@ -64,11 +81,30 @@ export const KnowledgeVault: React.FC = () => {
           </p>
         </div>
 
-        <div className="text-right">
-          <div className="text-sm font-semibold text-emerald-400">{documents.length} Indexed Files</div>
-          <div className="text-[11px] text-slate-500">Local Vector Embeddings Active</div>
+        <div className="flex items-center space-x-4">
+          <button
+            type="button"
+            onClick={handleReindex}
+            disabled={reindexing || documents.length === 0}
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-400/25 text-xs font-medium disabled:opacity-40 transition-all"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${reindexing ? 'animate-spin' : ''}`} />
+            <span>{reindexing ? 'Re-indexing...' : 'Re-index All'}</span>
+          </button>
+
+          <div className="text-right">
+            <div className="text-sm font-semibold text-emerald-400">{documents.length} Indexed Files</div>
+            <div className="text-[11px] text-slate-500">Embedding: nomic-embed-text</div>
+          </div>
         </div>
       </div>
+
+      {vaultWarning && (
+        <div className="flex items-center space-x-2.5 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+          <span>{vaultWarning}</span>
+        </div>
+      )}
 
       {/* Grid: Upload & Search */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -255,40 +255,85 @@ Features:
 - Mistral
 - Qwen
 - DeepSeek
-- Embedding Models
-- Vector Database
+- `nomic-embed-text` (Knowledge Vault Embeddings)
 
 ---
 
-# 🔐 Privacy First
+# 🔐 Privacy & Security
 
-Nexa follows a local-first architecture.
+Nexa AI follows a local-first architecture:
 
-Your:
-
-- Conversations
-- Documents
-- Memories
-- Knowledge
-
-stay on your machine.
-
-No:
-
-❌ Cloud dependency  
-❌ Mandatory external APIs  
-❌ Data collection  
-
-Your computer becomes your personal AI server.
+- Conversations, documents, and memories stay on your machine (`127.0.0.1`).
+- No mandatory cloud APIs or telemetry.
+- Uploads are sanitized and capped at 20 MB.
+- Developer tools restrict directory analysis to the workspace root and block SSRF to private/local IPs.
+- See [SECURITY.md](SECURITY.md) for full details.
 
 ---
 
-# 📂 Project Structure 
+# 📂 Project Structure
 
+```text
 Nexa-AI/
-├── backend/   
-├── frontend/ 
-├── docker-compose.yml 
+├── backend/            # FastAPI backend, SQLAlchemy models, RAG & Ollama services
+├── frontend/           # React + TypeScript + Vite + Tailwind UI (Dark & Light themes)
+├── electron/           # Electron desktop shell, preload IPC, splash screen
+├── docker/             # Backend & Frontend/Nginx Dockerfiles
+├── docker-compose.yml  # Localhost-bound Docker Compose stack
+├── package.json        # Electron scripts & electron-builder config
+├── LICENSE             # MIT License
+└── SECURITY.md         # Security policy
+```
+
+---
+
+# 🚀 Quick Start
+
+## 1. Prerequisites
+
+- **Python 3.10+**
+- **Node.js 18+**
+- **Ollama** installed and running:
+
+```bash
+ollama serve
+ollama pull llama3
+ollama pull nomic-embed-text   # Recommended for Knowledge Vault RAG embeddings
+```
+
+## 2. Run Locally (Electron Desktop App)
+
+```bash
+# Backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
+pip install -r backend/requirements.txt
+cd backend && uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Frontend & Electron (from project root in a second terminal)
+npm install
+cd frontend && npm install && cd ..
+npm run electron:dev
+```
+
+## 3. Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Services bind strictly to localhost:
+- Frontend: `http://127.0.0.1:3000`
+- Backend API & Docs: `http://127.0.0.1:8000/docs`
+
+## 4. Run Tests
+
+```bash
+cd backend
+pytest tests/test_api.py -v
+```
+
+---
 
 # 🛣 Roadmap
 
@@ -298,19 +343,16 @@ Nexa-AI/
 ✅ Ollama Local LLM Integration  
 ✅ Conversation History  
 ✅ Personal Memory System  
-✅ Document Processing  
-✅ Knowledge Vault (RAG)
-
+✅ Document Processing & Knowledge Vault (`nomic-embed-text` + Re-index)  
+✅ Electron Desktop Application & Voice Mode  
+✅ Dark Cosmic Glass & Light Theme  
 
 ## Version 2.0 — Expansion
 
-🚧 Desktop Application  
-🚧 Voice Assistant  
+🚧 Bundled Python Runtime for Standalone Desktop Installer  
 🚧 Plugin System  
 🚧 Advanced AI Agents  
-🚧 Improved Knowledge Search  
-🚧 Better Automation Workflows
-
+🚧 Better Automation Workflows  
 
 ## Version 3.0 — Future Vision
 
@@ -319,7 +361,6 @@ Nexa-AI/
 🔮 Personal AI Ecosystem  
 🔮 AI Automation Framework  
 🔮 Advanced Agent Collaboration  
-
 
 ---
 
@@ -337,14 +378,11 @@ You can help improve Nexa AI by:
 - Suggesting new features
 - Improving documentation
 
-
 ---
 
 # 📜 License
 
-This project is licensed under the **MIT License**.
-
-You are free to use, modify, and distribute this software according to the license terms.
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
 
 
 ---

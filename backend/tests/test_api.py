@@ -157,3 +157,30 @@ async def test_chat_stream_raises_on_unreachable_ollama_and_formats_system_messa
     assert "system" not in captured["payload"]
     assert captured["payload"]["messages"][0] == {"role": "system", "content": "System prompt here"}
     assert captured["payload"]["messages"][1] == {"role": "user", "content": "hi"}
+
+
+@pytest.mark.asyncio
+async def test_list_models_empty_when_ollama_offline():
+    from app.services.ollama_service import OllamaService
+    svc = OllamaService()
+    svc.base_url = "http://127.0.0.1:1"
+    models = await svc.list_models()
+    assert models == []
+
+
+@pytest.mark.asyncio
+async def test_knowledge_search_and_reindex_report_fallback_warning():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        search_res = await ac.post("/api/v1/knowledge/search", json={"query": "safe test"})
+        assert search_res.status_code == 200
+        s_data = search_res.json()
+        assert s_data["embedding_model"] == "nomic-embed-text"
+        assert s_data["used_fallback"] is True
+        assert "nomic-embed-text" in (s_data["warning"] or "")
+
+        reindex_res = await ac.post("/api/v1/knowledge/reindex")
+        assert reindex_res.status_code == 200
+        r_data = reindex_res.json()
+        assert r_data["embedding_model"] == "nomic-embed-text"
+        assert r_data["used_fallback"] is True
+        assert "nomic-embed-text" in (r_data["warning"] or "")
