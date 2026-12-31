@@ -101,11 +101,13 @@ async def test_memory_privacy_and_explicit_remember():
         await memory_service.extract_and_store_facts(session, "my name is sam and i like tea", "conv-1")
         await memory_service.extract_and_store_facts(session, "Do you remember my name?", "conv-1b")
         await memory_service.extract_and_store_facts(session, "remember that I prefer tea and my name is José", "conv-2")
+        await memory_service.extract_and_store_facts(session, "remember that I use Node.js", "conv-3")
         active = await memory_service.get_active_memories(session)
         contents = [m.content for m in active]
         assert "User likes dark mode" in contents
         assert "Secret API token" not in contents
         assert "I prefer tea and my name is José" in contents
+        assert "I use Node.js" in contents
         assert "my name?" not in contents
         assert "my name" not in contents
         assert "User's name is sam and i like tea" not in contents
