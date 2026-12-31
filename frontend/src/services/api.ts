@@ -9,11 +9,34 @@ export function getApiBase(): string {
 
 const API_BASE = getApiBase();
 
+async function handleJson<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const err = await res.json();
+      if (err?.detail) detail = err.detail;
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
 export const api = {
   // Models
-  async getModels(): Promise<{ is_ollama_online: boolean; models: ModelInfo[] }> {
+  async getModels(): Promise<{ is_ollama_online: boolean; ollama_url?: string; models: ModelInfo[] }> {
     const res = await fetch(`${API_BASE}/models/`);
-    return res.json();
+    return handleJson(res);
+  },
+
+  async setOllamaUrl(ollama_url: string): Promise<{ ollama_url: string; is_ollama_online: boolean }> {
+    const res = await fetch(`${API_BASE}/models/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ollama_url }),
+    });
+    return handleJson(res);
   },
 
   // Conversations

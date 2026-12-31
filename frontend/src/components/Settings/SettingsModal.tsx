@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { Settings, Server, Shield, Database, Cpu, Moon, Sun, Save } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Settings, Server, Shield, Cpu, Moon, Sun, Save, Check } from 'lucide-react';
 import { useStore } from '../../store/useStore';
+import { api } from '../../services/api';
+import { useElectron } from '../../hooks/useElectron';
 
 export const SettingsModal: React.FC = () => {
   const { 
@@ -13,13 +15,42 @@ export const SettingsModal: React.FC = () => {
     useRag, 
     setUseRag,
     theme,
-    toggleTheme
+    toggleTheme,
+    fetchModels
   } = useStore();
 
-  const [ollamaUrl, setOllamaUrl] = useState('http://localhost:11434');
+  const electron = useElectron();
+  const [ollamaUrl, setOllamaUrl] = useState(() => localStorage.getItem('nexa-ollama-url') || 'http://localhost:11434');
+  const [savingUrl, setSavingUrl] = useState(false);
+  const [savedUrl, setSavedUrl] = useState(false);
+  const [urlError, setUrlError] = useState('');
+
+  useEffect(() => {
+    api.getModels().then((d) => {
+      if (d.ollama_url) setOllamaUrl(d.ollama_url);
+    }).catch(() => {});
+  }, []);
+
+  const handleSaveOllamaUrl = async () => {
+    setSavingUrl(true);
+    setUrlError('');
+    setSavedUrl(false);
+    try {
+      await api.setOllamaUrl(ollamaUrl.trim());
+      localStorage.setItem('nexa-ollama-url', ollamaUrl.trim());
+      await electron.store.set('ollamaUrl', ollamaUrl.trim());
+      await fetchModels();
+      setSavedUrl(true);
+      setTimeout(() => setSavedUrl(false), 2500);
+    } catch (e: any) {
+      setUrlError(e.message || 'Failed to update Ollama URL');
+    } finally {
+      setSavingUrl(false);
+    }
+  };
 
   return (
-    <div className="flex-1 h-[calc(100vh-3.5rem)] overflow-y-auto p-8 space-y-8 bg-[#0b0f19]">
+    <div className="flex-1 h-[calc(100vh-3.5rem)] overflow-y-auto p-8 space-y-8 bg-transparent">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-white flex items-center space-x-2">
           <Settings className="w-6 h-6 text-indigo-400" />
@@ -41,12 +72,24 @@ export const SettingsModal: React.FC = () => {
           <div className="space-y-3">
             <div>
               <label className="text-xs text-slate-400 block mb-1">Ollama Host Base URL</label>
-              <input
-                type="text"
-                value={ollamaUrl}
-                onChange={e => setOllamaUrl(e.target.value)}
-                className="w-full glass-input text-xs rounded-xl p-3 text-white outline-none font-mono"
-              />
+              <div className="flex space-x-2">
+                <input
+                  type="text"
+                  value={ollamaUrl}
+                  onChange={e => setOllamaUrl(e.target.value)}
+                  className="flex-1 glass-input text-xs rounded-xl p-3 text-white outline-none font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveOllamaUrl}
+                  disabled={savingUrl}
+                  className="px-4 py-2 rounded-xl bg-violet-600/90 hover:bg-violet-500 text-white text-xs font-medium flex items-center space-x-1.5 transition-all disabled:opacity-50"
+                >
+                  {savedUrl ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
+                  <span>{savingUrl ? 'Saving...' : savedUrl ? 'Saved' : 'Save'}</span>
+                </button>
+              </div>
+              {urlError && <p className="text-[11px] text-rose-400 mt-1">{urlError}</p>}
             </div>
 
             <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-slate-900/60 border border-slate-800">

@@ -98,7 +98,7 @@ export const WorkspaceView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 h-[calc(100vh-3.5rem)] flex flex-col bg-[#0b0f19]">
+    <div className="flex-1 h-[calc(100vh-3.5rem)] flex flex-col bg-transparent">
       {/* Top Sub-Nav Bar */}
       <div className="px-6 py-3 border-b border-slate-800/40 glass-panel flex items-center justify-between">
         <div className="flex items-center space-x-2 text-sm font-semibold text-white">

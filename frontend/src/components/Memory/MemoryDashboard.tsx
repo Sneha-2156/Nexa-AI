@@ -35,7 +35,7 @@ export const MemoryDashboard: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 h-[calc(100vh-3.5rem)] overflow-y-auto p-8 space-y-8 bg-[#0b0f19]">
+    <div className="flex-1 h-[calc(100vh-3.5rem)] overflow-y-auto p-8 space-y-8 bg-transparent">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

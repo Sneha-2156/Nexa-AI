@@ -11,7 +11,7 @@ export const DevModeView: React.FC = () => {
   const [repoData, setRepoData] = useState<any>(null);
 
   // API Tester state
-  const [apiUrl, setApiUrl] = useState('/api/v1/models/');
+  const [apiUrl, setApiUrl] = useState('https://api.github.com/zen');
   const [apiMethod, setApiMethod] = useState('GET');
   const [apiBody, setApiBody] = useState('{}');
   const [testingApi, setTestingApi] = useState(false);
@@ -48,7 +48,7 @@ export const DevModeView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 h-[calc(100vh-3.5rem)] flex flex-col bg-[#0b0f19]">
+    <div className="flex-1 h-[calc(100vh-3.5rem)] flex flex-col bg-transparent">
       {/* Sub Header */}
       <div className="px-6 py-3 border-b border-slate-800/40 glass-panel flex items-center justify-between">
         <div className="flex items-center space-x-2 text-sm font-semibold text-white">

@@ -5,8 +5,11 @@ from sqlalchemy.future import select
 from app.database.models import MemoryItem
 
 class MemoryService:
-    async def get_active_memories(self, db: AsyncSession) -> List[MemoryItem]:
-        stmt = select(MemoryItem).where(MemoryItem.is_active == True).order_by(MemoryItem.created_at.desc())
+    async def get_active_memories(self, db: AsyncSession, include_private: bool = False) -> List[MemoryItem]:
+        stmt = select(MemoryItem).where(MemoryItem.is_active == True)
+        if not include_private:
+            stmt = stmt.where(MemoryItem.privacy_level == "normal")
+        stmt = stmt.order_by(MemoryItem.created_at.desc())
         result = await db.execute(stmt)
         return result.scalars().all()
 

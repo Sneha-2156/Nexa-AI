@@ -67,3 +67,26 @@ async def test_upload_sanitizes_traversal_filename():
     doc = response.json()["document"]
     assert doc["filename"] == "escaped.txt"
     assert not os.path.exists(os.path.join(settings.UPLOAD_DIR, "..", "..", "escaped.txt"))
+
+
+@pytest.mark.asyncio
+async def test_models_config_validation():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        bad = await ac.post("/api/v1/models/config", json={"ollama_url": "ftp://invalid"})
+        assert bad.status_code == 400
+        good = await ac.post("/api/v1/models/config", json={"ollama_url": "http://localhost:11434"})
+        assert good.status_code == 200
+        assert good.json()["ollama_url"] == "http://localhost:11434"
+
+
+@pytest.mark.asyncio
+async def test_memory_privacy_filtering():
+    from app.database.session import AsyncSessionLocal
+    from app.services.memory_service import memory_service
+    async with AsyncSessionLocal() as session:
+        await memory_service.add_memory(session, "User likes dark mode", privacy_level="normal")
+        await memory_service.add_memory(session, "Secret API token", privacy_level="sensitive")
+        active = await memory_service.get_active_memories(session)
+        contents = [m.content for m in active]
+        assert "User likes dark mode" in contents
+        assert "Secret API token" not in contents

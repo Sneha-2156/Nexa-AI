@@ -20,6 +20,8 @@ async def list_documents(db: AsyncSession = Depends(get_db)):
     docs = res.scalars().all()
     return docs
 
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
+
 @router.post("/upload")
 async def upload_document(
     file: UploadFile = File(...),
@@ -37,11 +39,22 @@ async def upload_document(
     file_path = os.path.realpath(os.path.join(upload_root, unique_name))
     if not file_path.startswith(upload_root + os.sep):
         raise HTTPException(status_code=400, detail="Invalid upload path")
-    
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-        
-    file_size = os.path.getsize(file_path)
+
+    file_size = 0
+    try:
+        with open(file_path, "wb") as buffer:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                file_size += len(chunk)
+                if file_size > MAX_UPLOAD_BYTES:
+                    raise HTTPException(status_code=413, detail="File exceeds 20 MB upload limit")
+                buffer.write(chunk)
+    except HTTPException:
+        if os.path.exists(file_path):
+            os.remove(file_path)
+        raise
     file_ext = os.path.splitext(safe_name)[1].lstrip(".").lower() or "txt"
     
     doc = Document(

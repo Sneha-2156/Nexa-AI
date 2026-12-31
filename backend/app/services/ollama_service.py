@@ -48,16 +48,18 @@ class OllamaService:
         except Exception:
             pass
         
-        # Local deterministic fallback pseudo-embedding vector of size 128 based on hash
+        # Local deterministic feature-hashed bag-of-words fallback (128-dim)
         import hashlib
         import math
-        seed = int(hashlib.md5(text.encode('utf-8')).hexdigest(), 16)
-        vec = []
-        for i in range(128):
-            val = math.sin(seed + i * 0.1)
-            vec.append(val)
-        # Normalize
-        norm = math.sqrt(sum(v*v for v in vec)) or 1.0
+        import re
+        vec = [0.0] * 128
+        tokens = re.findall(r"[a-z0-9_]+", text.lower())
+        for tok in tokens:
+            digest = hashlib.md5(tok.encode('utf-8')).digest()
+            idx = int.from_bytes(digest[:2], 'big') % 128
+            sign = 1.0 if (digest[2] & 1) == 0 else -1.0
+            vec[idx] += sign
+        norm = math.sqrt(sum(v * v for v in vec)) or 1.0
         return [v / norm for v in vec]
 
     async def chat_stream(

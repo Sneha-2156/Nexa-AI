@@ -21,12 +21,21 @@ async def list_conversations(db: AsyncSession = Depends(get_db)):
     convs = res.scalars().all()
     
     output = []
-    for c in convs:
-        # Fetch last message
-        m_stmt = select(Message).where(Message.conversation_id == c.id).order_by(Message.timestamp.desc()).limit(1)
+    conv_ids = [c.id for c in convs]
+    last_msg_by_conv: Dict[str, str] = {}
+    if conv_ids:
+        m_stmt = (
+            select(Message.conversation_id, Message.content)
+            .where(Message.conversation_id.in_(conv_ids))
+            .order_by(Message.timestamp.desc())
+        )
         m_res = await db.execute(m_stmt)
-        last_m = m_res.scalars().first()
-        
+        for cid, content in m_res.all():
+            if cid not in last_msg_by_conv:
+                last_msg_by_conv[cid] = content
+
+    for c in convs:
+        last_content = last_msg_by_conv.get(c.id)
         output.append({
             "id": c.id,
             "title": c.title,
@@ -35,7 +44,7 @@ async def list_conversations(db: AsyncSession = Depends(get_db)):
             "is_pinned": c.is_pinned,
             "created_at": c.created_at.isoformat(),
             "updated_at": c.updated_at.isoformat(),
-            "last_message": last_m.content[:100] if last_m else "Empty conversation"
+            "last_message": last_content[:100] if last_content else "Empty conversation"
         })
     return output
 
@@ -175,11 +184,13 @@ async def send_message_stream(
 
     # System Prompt Composition
     sys_prompt = conv.system_prompt or "You are Nexa AI, a local-first intelligent AI assistant."
-    
+    temperature = 0.7
+
     if agent_id:
         agent_info = await agent_service.get_agent_by_id(db, agent_id)
         if agent_info:
             sys_prompt = agent_info["system_prompt"]
+            temperature = float(agent_info.get("temperature", 0.7))
             
     if use_memory:
         memories = await memory_service.get_active_memories(db)
@@ -196,7 +207,8 @@ async def send_message_stream(
             async for chunk in ollama_service.chat_stream(
                 messages=formatted_history,
                 model=selected_model,
-                system=sys_prompt # pyright: ignore[reportArgumentType]
+                system=sys_prompt, # pyright: ignore[reportArgumentType]
+                temperature=temperature,
             ):
                 full_response += chunk
                 payload_chunk = {"type": "content", "delta": chunk}
