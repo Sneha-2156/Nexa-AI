@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { ActiveTab, Conversation, Folder, MemoryItem, DocumentItem, AgentItem, ModelInfo, Message } from '../types';
-import { api } from '../services/api';
+import { api, getApiBase } from '../services/api';
 
 interface AppState {
   // Navigation & Theme
@@ -54,13 +54,28 @@ interface AppState {
   fetchAgents: () => Promise<void>;
 }
 
+const getInitialTheme = (): 'dark' | 'light' => {
+  if (typeof window !== 'undefined') {
+    const saved = localStorage.getItem('nexa-theme');
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+      document.documentElement.classList.toggle('light', saved === 'light');
+      return saved;
+    }
+  }
+  return 'dark';
+};
+
 export const useStore = create<AppState>((set, get) => ({
   activeTab: 'chat',
   setActiveTab: (tab) => set({ activeTab: tab }),
-  theme: 'dark',
+  theme: getInitialTheme(),
   toggleTheme: () => {
     const next = get().theme === 'dark' ? 'light' : 'dark';
     document.documentElement.classList.toggle('dark', next === 'dark');
+    document.documentElement.classList.toggle('light', next === 'light');
+    localStorage.setItem('nexa-theme', next);
+    (window as any).nexa?.theme?.set(next);
     set({ theme: next });
   },
   isVoiceModalOpen: false,
@@ -173,7 +188,7 @@ export const useStore = create<AppState>((set, get) => ({
     }));
 
     try {
-      const response = await fetch(`/api/v1/chat/conversations/${convId}/send`, {
+      const response = await fetch(`${getApiBase()}/chat/conversations/${convId}/send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

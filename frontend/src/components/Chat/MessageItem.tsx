@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, Volume2, FileText, Sparkles } from 'lucide-react';
+import { Copy, Check, Volume2, FileText, Sparkles, User } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Message } from '../../types';
 import { useSpeech } from '../../hooks/useSpeech';
 
@@ -29,15 +30,25 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
   };
 
   return (
-    <div className={`py-4 px-6 flex space-x-4 transition-colors ${isUser ? 'bg-transparent' : 'bg-slate-900/30 border-y border-slate-800/40'}`}>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
+      className={`group py-6 px-6 transition-colors ${
+        isUser
+          ? 'bg-transparent'
+          : 'bg-zinc-900/[0.025] dark:bg-white/[0.015] border-y border-zinc-200/70 dark:border-white/[0.04]'
+      }`}
+    >
+      <div className="max-w-3xl mx-auto flex space-x-4">
       {/* Avatar */}
       <div className="flex-shrink-0">
         {isUser ? (
-          <div className="w-8 h-8 rounded-xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-indigo-300 font-bold text-xs">
+          <div className="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center text-zinc-300 text-xs">
             <User className="w-4 h-4" />
           </div>
         ) : (
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500/90 via-purple-600/80 to-zinc-800 border border-white/15 flex items-center justify-center text-zinc-100 shadow-[0_4px_14px_rgba(139,92,246,0.2)]">
             <Sparkles className="w-4 h-4" />
           </div>
         )}
@@ -47,38 +58,38 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
       <div className="flex-1 min-w-0 space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <span className="text-xs font-semibold text-slate-300">
+            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
               {isUser ? 'You' : 'Nexa AI'}
             </span>
             {message.model_used && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 border border-white/[0.07]">
                 {message.model_used}
               </span>
             )}
           </div>
 
           {!isUser && (
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
               <button
                 onClick={handleSpeech}
-                className={`p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors ${isSpeaking ? 'text-indigo-400 animate-pulse' : ''}`}
+                className={`p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors ${isSpeaking ? 'text-violet-300 animate-pulse' : ''}`}
                 title="Read Aloud"
               >
                 <Volume2 className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={handleCopy}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
                 title="Copy Message"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-violet-300" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           )}
         </div>
 
         {/* Content */}
-        <div className="markdown-body text-sm text-slate-200 leading-relaxed">
+        <div className="markdown-body text-[13.5px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {message.content || '...'}
           </ReactMarkdown>
@@ -105,6 +116,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </motion.div>
   );
 };

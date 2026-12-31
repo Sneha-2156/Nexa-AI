@@ -1,6 +1,13 @@
 import { Conversation, Folder, MemoryItem, DocumentItem, AgentItem, NoteItem, TaskItem, ModelInfo } from '../types';
 
-const API_BASE = '/api/v1';
+export function getApiBase(): string {
+  if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
+    return 'http://127.0.0.1:8000/api/v1';
+  }
+  return '/api/v1';
+}
+
+const API_BASE = getApiBase();
 
 export const api = {
   // Models

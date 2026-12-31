@@ -3,20 +3,22 @@ version: '3.8'
 services:
   backend:
     build:
-      context: ./backend
-      dockerfile: ../docker/Dockerfile.backend
+      context: .
+      dockerfile: docker/Dockerfile.backend
     ports:
       - "8000:8000"
     environment:
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
-      - DATABASE_URL=sqlite+aiosqlite:///./nexa.db
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/nexa.db
+      - UPLOAD_DIR=/app/data/uploads
+      - VECTOR_DIR=/app/data/vectorstore
     volumes:
       - ./backend/data:/app/data
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: ../docker/Dockerfile.frontend
+      context: .
+      dockerfile: docker/Dockerfile.frontend
     ports:
       - "3000:80"
     depends_on:

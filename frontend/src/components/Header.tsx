@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, Brain, Database, Mic, Sun, Moon, Sparkles } from 'lucide-react';
+import { Cpu, Brain, Database, Mic, Sun, Moon } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 export const Header: React.FC = () => {
@@ -13,82 +13,79 @@ export const Header: React.FC = () => {
     setUseRag,
     theme,
     toggleTheme,
-    setVoiceModalOpen
+    setVoiceModalOpen,
+    isOllamaOnline
   } = useStore();
 
   return (
-    <header className="h-14 border-b border-slate-800/40 glass-panel px-6 flex items-center justify-between z-10">
-      {/* Left: Active Model Selector */}
-      <div className="flex items-center space-x-3">
-        <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs">
-          <Cpu className="w-4 h-4 text-indigo-400" />
-          <span className="text-slate-400 font-medium">Model:</span>
+    <header className="h-14 border-b border-zinc-200/80 dark:border-white/[0.05] px-6 flex items-center justify-between z-10 transition-colors">
+      {/* Left: Minimal Model Selector */}
+      <div className="flex items-center">
+        <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] hover:border-violet-400/40 dark:hover:border-violet-400/25 transition-colors text-xs">
+          <span className={`w-1.5 h-1.5 rounded-full ${isOllamaOnline ? 'bg-violet-500 dark:bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]' : 'bg-zinc-400 dark:bg-zinc-500'}`} />
+          <Cpu className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
           <select
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
-            className="bg-transparent text-indigo-300 font-semibold outline-none cursor-pointer"
+            className="bg-transparent text-zinc-800 dark:text-zinc-200 font-medium outline-none cursor-pointer pr-1"
           >
             {models.length > 0 ? (
               models.map((m) => (
-                <option key={m.name} value={m.name} className="bg-slate-900 text-slate-200">
+                <option key={m.name} value={m.name} className="bg-white dark:bg-[#0b0b12] text-zinc-800 dark:text-zinc-200">
                   {m.name}
                 </option>
               ))
             ) : (
-              <option value="llama3:latest" className="bg-slate-900 text-slate-200">
-                llama3:latest (Local)
+              <option value="llama3:latest" className="bg-white dark:bg-[#0b0b12] text-zinc-800 dark:text-zinc-200">
+                llama3:latest
               </option>
             )}
           </select>
         </div>
       </div>
 
-      {/* Right: Controls & Toggles */}
-      <div className="flex items-center space-x-3">
-        {/* RAG Vault Context Toggle */}
+      {/* Right: Quiet Controls */}
+      <div className="flex items-center space-x-2">
         <button
           onClick={() => setUseRag(!useRag)}
           className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
             useRag
-              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm shadow-emerald-500/10'
-              : 'bg-slate-800/40 text-slate-500 border border-slate-800'
+              ? 'bg-violet-500/15 dark:bg-violet-500/[0.12] text-violet-700 dark:text-violet-200 border border-violet-400/35 dark:border-violet-400/25'
+              : 'bg-white/70 dark:bg-white/[0.02] text-zinc-500 border border-zinc-200/80 dark:border-white/[0.06] hover:text-zinc-800 dark:hover:text-zinc-300'
           }`}
           title="Toggle Knowledge Vault (RAG Context)"
         >
           <Database className="w-3.5 h-3.5" />
-          <span>Vault RAG {useRag ? 'ON' : 'OFF'}</span>
+          <span>Vault</span>
         </button>
 
-        {/* Long-Term Memory Toggle */}
         <button
           onClick={() => setUseMemory(!useMemory)}
           className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
             useMemory
-              ? 'bg-violet-500/15 text-violet-300 border border-violet-500/30 shadow-sm shadow-violet-500/10'
-              : 'bg-slate-800/40 text-slate-500 border border-slate-800'
+              ? 'bg-violet-500/15 dark:bg-violet-500/[0.12] text-violet-700 dark:text-violet-200 border border-violet-400/35 dark:border-violet-400/25'
+              : 'bg-white/70 dark:bg-white/[0.02] text-zinc-500 border border-zinc-200/80 dark:border-white/[0.06] hover:text-zinc-800 dark:hover:text-zinc-300'
           }`}
           title="Toggle Personal Memory Retrieval"
         >
           <Brain className="w-3.5 h-3.5" />
-          <span>Memory {useMemory ? 'ON' : 'OFF'}</span>
+          <span>Memory</span>
         </button>
 
-        {/* Voice Assistant Launcher */}
         <button
           onClick={() => setVoiceModalOpen(true)}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-gradient-to-r from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 text-cyan-300 border border-cyan-500/30 shadow-sm transition-all"
+          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/80 dark:bg-white/[0.04] hover:bg-violet-500/15 text-zinc-700 dark:text-zinc-200 hover:text-violet-700 dark:hover:text-violet-200 border border-zinc-200/80 dark:border-white/[0.08] hover:border-violet-400/30 transition-all"
         >
-          <Mic className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Voice Mode</span>
+          <Mic className="w-3.5 h-3.5 text-violet-500 dark:text-violet-300" />
+          <span>Voice</span>
         </button>
 
-        {/* Dark / Light Mode Switch */}
         <button
           onClick={toggleTheme}
-          className="p-2 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700/40 transition-colors"
-          title="Toggle Theme"
+          className="p-2 rounded-xl bg-white/80 dark:bg-white/[0.03] hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 border border-zinc-200/80 dark:border-white/[0.06] transition-colors"
+          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
-          {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+          {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-zinc-300" /> : <Moon className="w-3.5 h-3.5 text-violet-600" />}
         </button>
       </div>
     </header>

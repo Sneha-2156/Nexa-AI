@@ -286,7 +286,6 @@ function createTray() {
     { label: 'New Conversation', click: () => { mainWindow?.show(); mainWindow?.webContents.send('menu:new-conversation'); } },
     { type: 'separator' },
     {
-      label: 'Backend Status',
       enabled: false,
       label: backendReady ? '● Backend Online' : '○ Backend Offline'
     },

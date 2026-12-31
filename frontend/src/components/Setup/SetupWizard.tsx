@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Server, Cpu, ChevronRight, CheckCircle, AlertTriangle, RefreshCw, ArrowRight } from 'lucide-react';
 import { useElectron } from '../../hooks/useElectron';
+import { api } from '../../services/api';
 
 interface SetupWizardProps {
   onComplete: (config: { ollamaUrl: string; defaultModel: string }) => void;
@@ -26,8 +27,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
       setOllamaStatus(result.online ? 'online' : 'offline');
       if (result.online) {
         // Try to fetch models from API
-        const res = await fetch('/api/v1/models/');
-        const data = await res.json();
+        const data = await api.getModels();
         if (data.models?.length > 0) {
           setAvailableModels(data.models.map((m: any) => m.name));
           setSelectedModel(data.models[0].name);

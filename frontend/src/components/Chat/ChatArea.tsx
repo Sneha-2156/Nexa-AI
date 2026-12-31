@@ -79,41 +79,41 @@ export const ChatArea: React.FC = () => {
   const currentAgent = agents.find(a => a.id === activeAgentId);
 
   return (
-    <div className="flex-1 h-[calc(100vh-3.5rem)] flex flex-col justify-between relative bg-[#0b0f19]">
+    <div className="flex-1 h-[calc(100vh-3.5rem)] flex flex-col justify-between relative bg-transparent">
       {/* Top Banner & Export Actions */}
-      <div className="px-6 py-2 border-b border-slate-800/40 bg-slate-900/40 flex items-center justify-between z-10">
+      <div className="px-6 py-2.5 border-b border-white/[0.05] flex items-center justify-between z-10">
         <div className="flex items-center space-x-3">
           {currentAgent ? (
-            <div className="flex items-center space-x-2 px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-xs text-indigo-300">
-              <Bot className="w-3.5 h-3.5" />
-              <span>Active Agent: <strong>{currentAgent.name}</strong></span>
+            <div className="flex items-center space-x-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-xs text-violet-200">
+              <Bot className="w-3.5 h-3.5 text-violet-300" />
+              <span>{currentAgent.name}</span>
               <button 
                 onClick={() => setActiveAgentId(null)}
-                className="ml-1 text-slate-400 hover:text-white font-bold"
+                className="ml-1 text-zinc-400 hover:text-zinc-100 font-bold"
               >
                 ×
               </button>
             </div>
           ) : (
-            <div className="flex items-center space-x-2 text-xs text-slate-400">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Standard Nexa AI Assistant</span>
+            <div className="flex items-center space-x-2 text-xs text-zinc-400">
+              <Sparkles className="w-3.5 h-3.5 text-violet-300" />
+              <span>Nexa AI</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-1.5">
           <button
             onClick={() => exportChat('markdown')}
-            className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-xs text-slate-300 border border-slate-700/50"
+            className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] text-[11px] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] transition-colors"
             title="Export Chat as Markdown"
           >
             <Download className="w-3 h-3" />
-            <span>Export MD</span>
+            <span>MD</span>
           </button>
           <button
             onClick={() => exportChat('json')}
-            className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-xs text-slate-300 border border-slate-700/50"
+            className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] text-[11px] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] transition-colors"
             title="Export Chat as JSON"
           >
             <FileCode className="w-3 h-3" />
@@ -123,35 +123,45 @@ export const ChatArea: React.FC = () => {
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto space-y-2 py-4">
+      <div className="flex-1 overflow-y-auto py-6">
         {currentMessages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4 max-w-lg mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center shadow-xl shadow-indigo-500/20">
-              <Sparkles className="w-8 h-8 text-white animate-pulse" />
+          <div className="h-full flex flex-col items-center justify-center text-center px-6 space-y-8 max-w-2xl mx-auto">
+            <div className="relative">
+              <div className="absolute -inset-3 rounded-3xl bg-violet-500/20 blur-2xl opacity-60" />
+              <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/90 via-purple-600/80 to-zinc-800 flex items-center justify-center border border-white/15 shadow-[0_8px_32px_rgba(139,92,246,0.25)]">
+                <Sparkles className="w-6 h-6 text-zinc-100" />
+              </div>
             </div>
-            <div>
-              <h2 className="text-xl font-bold text-slate-100">Welcome to Nexa AI</h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Your privacy-first, local AI workstation. Ask questions, upload documents into your knowledge vault, or launch specialized agents.
+            <div className="space-y-2.5">
+              <h2 className="text-2xl font-semibold tracking-tight bg-gradient-to-b from-zinc-900 via-zinc-700 to-zinc-500 dark:from-zinc-50 dark:via-zinc-200 dark:to-zinc-400 bg-clip-text text-transparent">
+                How can Nexa assist you?
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
+                Private, local-first intelligence. Converse, query your Knowledge Vault, or invoke specialized agents.
               </p>
             </div>
             
             {/* Starter Prompts */}
-            <div className="grid grid-cols-2 gap-2 w-full pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               {[
-                "Summarize our latest team project goals",
-                "Explain python async execution in simple terms",
-                "Draft a professional cover letter for AI engineer",
-                "Review code snippet for potential memory leaks"
+                { title: "Project Synthesis", prompt: "Summarize our latest team project goals" },
+                { title: "Systems & Async", prompt: "Explain python async execution in simple terms" },
+                { title: "Executive Writing", prompt: "Draft a professional cover letter for AI engineer" },
+                { title: "Code Review", prompt: "Review code snippet for potential memory leaks" }
               ].map((starter, i) => (
                 <button
                   key={i}
                   onClick={() => {
-                    setInput(starter);
+                    setInput(starter.prompt);
                   }}
-                  className="glass-panel p-3 rounded-xl text-left text-xs text-slate-300 hover:border-indigo-500/40 hover:text-white transition-all"
+                  className="group glass-panel p-4 rounded-2xl text-left hover:border-violet-400/40 dark:hover:border-violet-400/30 hover:bg-white/90 dark:hover:bg-white/[0.04] transition-all duration-200"
                 >
-                  "{starter}"
+                  <div className="text-[11px] font-medium text-violet-600 dark:text-violet-300/90 group-hover:text-violet-700 dark:group-hover:text-violet-200 mb-1">
+                    {starter.title}
+                  </div>
+                  <div className="text-xs text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-200 leading-relaxed">
+                    {starter.prompt}
+                  </div>
                 </button>
               ))}
             </div>
@@ -164,9 +174,9 @@ export const ChatArea: React.FC = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Form Bar */}
-      <div className="p-4 border-t border-slate-800/40 glass-panel">
-        <form onSubmit={handleSend} className="max-w-4xl mx-auto space-y-2">
+      {/* Floating Composer */}
+      <div className="px-6 pb-5 pt-2">
+        <form onSubmit={handleSend} className="max-w-3xl mx-auto space-y-2">
           <div className="relative flex items-center">
             {/* Upload File Button */}
             <input
@@ -180,19 +190,19 @@ export const ChatArea: React.FC = () => {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={fileUploading}
-              className="absolute left-3 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="absolute left-3.5 p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition-colors"
               title="Attach Document to Knowledge Vault"
             >
-              <Paperclip className={`w-4 h-4 ${fileUploading ? 'animate-spin text-indigo-400' : ''}`} />
+              <Paperclip className={`w-4 h-4 ${fileUploading ? 'animate-spin text-violet-400' : ''}`} />
             </button>
 
             {/* Input Textarea */}
             <input
               type="text"
-              placeholder={isListening ? "Listening to your voice..." : "Ask Nexa AI anything (Markdown, Code, RAG Search)..."}
+              placeholder={isListening ? "Listening..." : "Message Nexa AI..."}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              className="w-full glass-input text-sm rounded-2xl pl-10 pr-24 py-3.5 text-white placeholder-slate-500 outline-none"
+              className="w-full glass-input text-[13px] rounded-2xl pl-11 pr-24 py-3.5 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 outline-none"
             />
 
             {/* Right Mic & Send Buttons */}
@@ -202,8 +212,8 @@ export const ChatArea: React.FC = () => {
                 onClick={isListening ? stopListening : startListening}
                 className={`p-2 rounded-xl transition-all ${
                   isListening 
-                    ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 animate-pulse' 
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30 animate-pulse' 
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]'
                 }`}
                 title={isListening ? "Stop Listening" : "Speak Input"}
               >
@@ -213,16 +223,16 @@ export const ChatArea: React.FC = () => {
               <button
                 type="submit"
                 disabled={!input.trim() || isStreaming}
-                className="p-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-indigo-600/20 transition-all active:scale-95"
+                className="p-2 rounded-xl bg-violet-600/90 hover:bg-violet-500 text-zinc-50 disabled:opacity-35 disabled:cursor-not-allowed border border-violet-400/25 shadow-[0_4px_14px_rgba(139,92,246,0.25)] transition-all active:scale-95"
               >
                 {isStreaming ? <Square className="w-4 h-4 animate-pulse" /> : <Send className="w-4 h-4" />}
               </button>
             </div>
           </div>
-          
-          <div className="flex items-center justify-between text-[11px] text-slate-500 px-2">
-            <span>Press Enter to send. Supports PDF, DOCX, TXT, CSV RAG indexing.</span>
-            <span>100% Local Execution</span>
+
+          <div className="flex items-center justify-between text-[10px] text-zinc-600 px-2">
+            <span>Enter to send · Supports PDF, DOCX, TXT, CSV</span>
+            <span>Local-First</span>
           </div>
         </form>
       </div>
