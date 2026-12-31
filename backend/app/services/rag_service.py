@@ -126,7 +126,7 @@ class RAGService:
         db: AsyncSession,
         query: str,
         top_k: int = 4,
-        min_score: float = 0.25,
+        min_score: float = 0.55,
     ) -> Tuple[List[Dict[str, Any]], bool, bool]:
         query_emb, used_fallback = await ollama_service.generate_embedding_with_status("search_query: " + query)
 
@@ -144,7 +144,7 @@ class RAGService:
                 if chunk.embedding:
                     has_dimension_mismatch = True
                 query_words = [w.lower() for w in query.split() if len(w) > 2]
-                score = 0.3 if any(word in chunk.content.lower() for word in query_words) else 0.0
+                score = 0.55 if any(word in chunk.content.lower() for word in query_words) else 0.0
 
             if score >= min_score:
                 scored_chunks.append({
