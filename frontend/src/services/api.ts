@@ -206,11 +206,11 @@ export const api = {
     return res.json();
   },
 
-  async runCode(code: string, language: string = 'python'): Promise<any> {
-    const res = await fetch(`${API_BASE}/workspace/run-code`, {
+  async generateWriterTemplate(template_type: string, topic: string, tone: string): Promise<{ prompt: string }> {
+    const res = await fetch(`${API_BASE}/workspace/writer-template`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, language }),
+      body: JSON.stringify({ template_type, topic, tone }),
     });
     return res.json();
   },

@@ -68,28 +68,20 @@ export const WorkspaceView: React.FC = () => {
 
   const handleGenerateWriterPrompt = async () => {
     if (!writerTopic) return;
-    const res = await api.testApi('/api/v1/workspace/writer-template', 'POST', {}, {
-      template_type: writerTemplate,
-      topic: writerTopic,
-      tone: writerTone
-    });
-    if (res.body?.prompt) {
-      setWriterPrompt(res.body.prompt);
-    } else {
+    try {
+      const res = await api.generateWriterTemplate(writerTemplate, writerTopic, writerTone);
+      setWriterPrompt(res.prompt || `Write a ${writerTone} ${writerTemplate} about: ${writerTopic}`);
+    } catch {
       setWriterPrompt(`Write a ${writerTone} ${writerTemplate} about: ${writerTopic}`);
     }
   };
 
   const handleRunCode = async () => {
-    setRunningCode(true);
-    try {
-      const res = await api.runCode(code, 'python');
-      setCodeOutput(res);
-    } catch (e: any) {
-      setCodeOutput({ success: false, stdout: '', stderr: e.message });
-    } finally {
-      setRunningCode(false);
-    }
+    setCodeOutput({
+      success: false,
+      stdout: '',
+      stderr: 'Server-side code execution is disabled for security.'
+    });
   };
 
   const handleAddTask = async (e: React.FormEvent) => {

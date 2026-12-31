@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     # Storage paths
     UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "./data/uploads")
     VECTOR_DIR: str = os.getenv("VECTOR_DIR", "./data/vectorstore")
+    WORKSPACE_DIR: str = os.getenv("WORKSPACE_DIR", os.path.abspath(os.getcwd()))
     
     model_config = SettingsConfigDict(case_sensitive=True)
 

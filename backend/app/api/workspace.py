@@ -106,22 +106,6 @@ async def delete_task(task_id: str, db: AsyncSession = Depends(get_db)):
     await db.commit()
     return {"message": "Task deleted"}
 
-# --- Code Playground Execution ---
-@router.post("/run-code")
-async def run_code(payload: Dict[str, Any] = Body(...)):
-    code = payload.get("code", "")
-    language = payload.get("language", "python")
-    
-    if language.lower() == "python":
-        res = workspace_service.execute_python_code(code)
-        return res
-    else:
-        return {
-            "success": True,
-            "stdout": f"[Simulated execution for {language}]: Output verified cleanly.",
-            "stderr": ""
-        }
-
 # --- AI Writer Prompt ---
 @router.post("/writer-template")
 async def writer_template(payload: Dict[str, Any] = Body(...)):

@@ -1,4 +1,5 @@
 import os
+import uuid
 import shutil
 from typing import Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
@@ -26,17 +27,25 @@ async def upload_document(
 ):
     if not file.filename:
         raise HTTPException(status_code=400, detail="Filename required")
-        
-    file_path = os.path.join(settings.UPLOAD_DIR, file.filename)
+
+    safe_name = os.path.basename(file.filename).strip()
+    if not safe_name or safe_name in (".", ".."):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+
+    upload_root = os.path.realpath(settings.UPLOAD_DIR)
+    unique_name = f"{uuid.uuid4().hex}_{safe_name}"
+    file_path = os.path.realpath(os.path.join(upload_root, unique_name))
+    if not file_path.startswith(upload_root + os.sep):
+        raise HTTPException(status_code=400, detail="Invalid upload path")
     
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
         
     file_size = os.path.getsize(file_path)
-    file_ext = os.path.splitext(file.filename)[1].lstrip(".").lower() or "txt"
+    file_ext = os.path.splitext(safe_name)[1].lstrip(".").lower() or "txt"
     
     doc = Document(
-        filename=file.filename,
+        filename=safe_name,
         file_type=file_ext,
         file_size=file_size,
         filepath=file_path
