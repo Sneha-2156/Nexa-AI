@@ -135,6 +135,7 @@ class RAGService:
         result = await db.execute(stmt)
         rows = result.all()
 
+        cutoff = 0.15 if used_fallback else min_score
         scored_chunks = []
         has_dimension_mismatch = False
         for chunk, filename in rows:
@@ -146,7 +147,7 @@ class RAGService:
                 query_words = [w.lower() for w in query.split() if len(w) > 2]
                 score = 0.55 if any(word in chunk.content.lower() for word in query_words) else 0.0
 
-            if score >= min_score:
+            if score >= cutoff:
                 scored_chunks.append({
                     "chunk_id": chunk.id,
                     "document_id": chunk.document_id,

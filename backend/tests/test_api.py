@@ -99,12 +99,15 @@ async def test_memory_privacy_and_explicit_remember():
         await memory_service.add_memory(session, "User likes dark mode", privacy_level="normal")
         await memory_service.add_memory(session, "Secret API token", privacy_level="sensitive")
         await memory_service.extract_and_store_facts(session, "my name is sam and i like tea", "conv-1")
+        await memory_service.extract_and_store_facts(session, "Do you remember my name?", "conv-1b")
         await memory_service.extract_and_store_facts(session, "remember that I prefer tea and my name is José", "conv-2")
         active = await memory_service.get_active_memories(session)
         contents = [m.content for m in active]
         assert "User likes dark mode" in contents
         assert "Secret API token" not in contents
         assert "I prefer tea and my name is José" in contents
+        assert "my name?" not in contents
+        assert "my name" not in contents
         assert "User's name is sam and i like tea" not in contents
         assert "User's name is sam" not in contents
 
@@ -174,8 +177,15 @@ async def test_knowledge_search_drops_low_scores_and_reindex_refuses_when_offlin
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         await ac.post(
             "/api/v1/knowledge/upload",
-            files={"file": ("cats.txt", b"Cats purr and sleep on sunny windowsills.", "text/plain")},
+            files={"file": ("cats.txt", b"Cats sleep for twelve to sixteen hours a day.", "text/plain")},
         )
+        match_res = await ac.post("/api/v1/knowledge/search", json={"query": "how long do cats sleep"})
+        assert match_res.status_code == 200
+        m_data = match_res.json()
+        assert m_data["used_fallback"] is True
+        assert len(m_data["results"]) >= 1
+        assert m_data["results"][0]["filename"] == "cats.txt"
+
         search_res = await ac.post("/api/v1/knowledge/search", json={"query": "what is the GDP of France"})
         assert search_res.status_code == 200
         s_data = search_res.json()

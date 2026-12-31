@@ -33,8 +33,8 @@ class MemoryService:
         return memory
 
     async def extract_and_store_facts(self, db: AsyncSession, user_message: str, conversation_id: str):
-        # Save only when the user explicitly asks to remember something
-        patterns = [(r"\bremember (?:that )?(.+)", "fact", "{0}")]
+        # Save only when the user explicitly asks to remember something (not questions like "Do you remember my name?")
+        patterns = [(r"(?:^|[.!;]\s*)(?:please\s+)?remember(?:\s+that|\s*:)?\s+([^?.!]+)", "fact", "{0}")]
 
         for pattern, cat, template in patterns:
             for match in re.finditer(pattern, user_message, flags=re.IGNORECASE):
