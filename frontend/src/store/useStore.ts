@@ -200,6 +200,15 @@ export const useStore = create<AppState>((set, get) => ({
         })
       });
 
+      if (!response.ok) {
+        let errDetail = `Request failed (${response.status})`;
+        try {
+          const errJson = await response.json();
+          if (errJson?.detail) errDetail = errJson.detail;
+        } catch {}
+        throw new Error(errDetail);
+      }
+
       if (!response.body) return;
 
       const reader = response.body.getReader();
@@ -237,9 +246,13 @@ export const useStore = create<AppState>((set, get) => ({
                   }
                   return { currentMessages: msgs };
                 });
+              } else if (data.type === 'error') {
+                throw new Error(data.message || 'Streaming error');
               }
-            } catch (e) {
-              // skip
+            } catch (e: any) {
+              if (e?.message && e.message !== 'Unexpected end of JSON input') {
+                throw e;
+              }
             }
           }
         }
@@ -258,11 +271,26 @@ export const useStore = create<AppState>((set, get) => ({
               }
               return { currentMessages: msgs };
             });
+          } else if (data.type === 'error') {
+            throw new Error(data.message || 'Streaming error');
           }
-        } catch (e) {}
+        } catch (e: any) {
+          if (e?.message) throw e;
+        }
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('Streaming error:', e);
+      set(state => {
+        const msgs = [...state.currentMessages];
+        const lastIdx = msgs.length - 1;
+        if (lastIdx >= 0 && msgs[lastIdx].role === 'assistant' && !msgs[lastIdx].content) {
+          msgs[lastIdx] = {
+            ...msgs[lastIdx],
+            content: `Error: ${e?.message || 'Failed to generate response.'}`
+          };
+        }
+        return { currentMessages: msgs };
+      });
     } finally {
       set({ isStreaming: false });
       get().fetchConversations();

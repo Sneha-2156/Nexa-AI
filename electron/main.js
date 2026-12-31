@@ -78,7 +78,12 @@ async function startBackend() {
       return;
     }
 
-    const pythonExe = process.platform === 'win32' ? 'python' : 'python3';
+    const venvPython = process.platform === 'win32'
+      ? path.join(BACKEND_DIR, '.venv', 'Scripts', 'python.exe')
+      : path.join(BACKEND_DIR, '.venv', 'bin', 'python');
+    const pythonExe = fs.existsSync(venvPython)
+      ? venvPython
+      : (process.platform === 'win32' ? 'python' : 'python3');
     const env = {
       ...process.env,
       PYTHONPATH: BACKEND_DIR,

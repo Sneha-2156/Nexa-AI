@@ -1,11 +1,12 @@
 import json
+from datetime import datetime
 from typing import Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Body
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.database.session import get_db
+from app.database.session import get_db, AsyncSessionLocal
 from app.database.models import Conversation, Message, Folder
 from app.services.ollama_service import ollama_service
 from app.services.rag_service import rag_service
@@ -215,7 +216,7 @@ async def send_message_stream(
                 yield f"data: {json.dumps(payload_chunk)}\n\n"
                 
             # Save assistant message in DB after stream completes
-            async for session in get_db():
+            async with AsyncSessionLocal() as session:
                 asst_msg = Message(
                     conversation_id=conv_id,
                     role="assistant",
@@ -225,16 +226,16 @@ async def send_message_stream(
                     model_used=selected_model
                 )
                 session.add(asst_msg)
-                
-                # Auto generate title if first user turn
-                if len(history_messages) <= 2 and (conv.title == "New Conversation" or not conv.title): # pyright: ignore[reportGeneralTypeIssues]
-                    clean_title = user_text[:30] + ("..." if len(user_text) > 30 else "")
-                    conv_obj = await session.get(Conversation, conv_id)
-                    if conv_obj:
+
+                conv_obj = await session.get(Conversation, conv_id)
+                if conv_obj:
+                    conv_obj.updated_at = datetime.utcnow()
+                    # Auto generate title if first user turn
+                    if len(history_messages) <= 2 and (conv.title == "New Conversation" or not conv.title): # pyright: ignore[reportGeneralTypeIssues]
+                        clean_title = user_text[:30] + ("..." if len(user_text) > 30 else "")
                         conv_obj.title = clean_title
-                        
+
                 await session.commit()
-                break
 
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
 

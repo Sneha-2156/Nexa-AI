@@ -1,9 +1,21 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useSpeech() {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop();
+      } catch {}
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   // Speech Recognition setup
   const startListening = useCallback(() => {
@@ -11,6 +23,10 @@ export function useSpeech() {
       alert('Speech recognition is not supported in this browser.');
       return;
     }
+
+    try {
+      recognitionRef.current?.stop();
+    } catch {}
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
@@ -28,20 +44,31 @@ export function useSpeech() {
       setTranscript(currentTranscript);
     };
 
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => setIsListening(false);
+    recognition.onerror = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+    };
 
+    recognitionRef.current = recognition;
     recognition.start();
   }, []);
 
   const stopListening = useCallback(() => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {}
+    recognitionRef.current = null;
     setIsListening(false);
   }, []);
 
   const speak = useCallback((text: string) => {
     if (!('speechSynthesis' in window)) return;
 
-    window.speechSynthesis.cancel(); // Stop any active speech
+    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 1.0;
     utterance.pitch = 1.0;
