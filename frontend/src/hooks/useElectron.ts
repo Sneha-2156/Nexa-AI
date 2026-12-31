@@ -1,12 +1,12 @@
 /**
- * useElectron — React hook that safely wraps the window.nexora IPC bridge.
+ * useElectron — React hook that safely wraps the window.nexa IPC bridge.
  * Works in both browser (dev) and Electron desktop contexts.
  */
 
-export const isDesktop = typeof window !== 'undefined' && !!(window as any).nexora;
+export const isDesktop = typeof window !== 'undefined' && !!(window as any).nexa;
 
 export function useElectron() {
-  const nx = (window as any).nexora;
+  const nx = (window as any).nexa;
 
   return {
     isDesktop,

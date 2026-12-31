@@ -174,7 +174,7 @@ async def send_message_stream(
     formatted_history.append({"role": "user", "content": effective_prompt})
 
     # System Prompt Composition
-    sys_prompt = conv.system_prompt or "You are Nexora, a local-first intelligent AI assistant."
+    sys_prompt = conv.system_prompt or "You are Nexa AI, a local-first intelligent AI assistant."
     
     if agent_id:
         agent_info = await agent_service.get_agent_by_id(db, agent_id)

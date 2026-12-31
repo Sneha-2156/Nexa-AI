@@ -71,10 +71,10 @@ export const Sidebar: React.FC = () => {
             </div>
             <div>
               <h1 className="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">
-                NEXORA
+                NEXA AI
               </h1>
               <span className="text-[10px] font-mono text-indigo-400 tracking-widest uppercase">
-                AI Operating System
+                Local-First AI Workspace
               </span>
             </div>
           </div>

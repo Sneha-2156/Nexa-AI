@@ -26,11 +26,11 @@ and productivity tools into one powerful workspace.
 
 # 🚀 Overview
 
-**Nexa AI ** is a local-first artificial intelligence platform designed to turn your computer into a private AI workspace.
+**Nexa AI** is a local-first artificial intelligence platform designed to turn your computer into a private AI workspace.
 
 It combines conversational AI, personal memory, document understanding, intelligent agents, and productivity features while keeping your data on your own device.
 
-Powered by local Large Language Models through **Ollama**, Nexora provides an AI experience similar to modern AI assistants without requiring mandatory cloud services.
+Powered by local Large Language Models through **Ollama**, Nexa AI provides an AI experience similar to modern AI assistants without requiring mandatory cloud services.
 
 ## Core Features
 
@@ -77,7 +77,7 @@ A modern conversational AI interface powered by local models.
 
 # 🧠 Personal Memory Engine
 
-Nexora includes a memory system that allows AI to remember useful context.
+Nexa AI includes a memory system that allows AI to remember useful context.
 
 It can store:
 
@@ -169,7 +169,7 @@ Generate:
 
 # 🎙 Voice Assistant
 
-Interact naturally with Nexora.
+Interact naturally with Nexa AI.
 
 Features:
 
@@ -327,7 +327,7 @@ Nexa-AI/
 
 Contributions are welcome!
 
-You can help improve Nexora by:
+You can help improve Nexa AI by:
 
 - Building new AI agents
 - Improving UI/UX

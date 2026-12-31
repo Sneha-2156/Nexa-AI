@@ -39,7 +39,7 @@ export const VoiceModal: React.FC = () => {
       <div className="w-full flex justify-between items-center max-w-2xl">
         <div className="flex items-center space-x-2 text-cyan-300 font-bold text-sm">
           <Sparkles className="w-4 h-4" />
-          <span>Nexora Hands-Free Voice Assistant</span>
+          <span>Nexa AI Hands-Free Voice Assistant</span>
         </div>
         <button
           onClick={() => setVoiceModalOpen(false)}

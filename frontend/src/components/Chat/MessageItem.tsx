@@ -48,7 +48,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <span className="text-xs font-semibold text-slate-300">
-              {isUser ? 'You' : 'Nexora AI'}
+              {isUser ? 'You' : 'Nexa AI'}
             </span>
             {message.model_used && (
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">

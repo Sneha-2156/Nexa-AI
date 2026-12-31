@@ -2,7 +2,7 @@ import os
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Nexora AI OS"
+    PROJECT_NAME: str = "Nexa AI"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     
@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     DEFAULT_MODEL: str = os.getenv("DEFAULT_MODEL", "llama3")
     
     # Database
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./nexora.db")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./nexa.db")
     
     # Storage paths
     UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "./data/uploads")

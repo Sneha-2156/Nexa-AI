@@ -57,7 +57,7 @@ export const ChatArea: React.FC = () => {
 
   const exportChat = (format: 'markdown' | 'json') => {
     let dataStr = '';
-    let fileName = `nexora-chat-${Date.now()}`;
+    let fileName = `nexa-chat-${Date.now()}`;
 
     if (format === 'json') {
       dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentMessages, null, 2));
@@ -97,7 +97,7 @@ export const ChatArea: React.FC = () => {
           ) : (
             <div className="flex items-center space-x-2 text-xs text-slate-400">
               <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Standard Nexora Assistant</span>
+              <span>Standard Nexa AI Assistant</span>
             </div>
           )}
         </div>
@@ -130,7 +130,7 @@ export const ChatArea: React.FC = () => {
               <Sparkles className="w-8 h-8 text-white animate-pulse" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-100">Welcome to Nexora AI OS</h2>
+              <h2 className="text-xl font-bold text-slate-100">Welcome to Nexa AI</h2>
               <p className="text-xs text-slate-400 mt-1">
                 Your privacy-first, local AI workstation. Ask questions, upload documents into your knowledge vault, or launch specialized agents.
               </p>
@@ -189,7 +189,7 @@ export const ChatArea: React.FC = () => {
             {/* Input Textarea */}
             <input
               type="text"
-              placeholder={isListening ? "Listening to your voice..." : "Ask Nexora anything (Markdown, Code, RAG Search)..."}
+              placeholder={isListening ? "Listening to your voice..." : "Ask Nexa AI anything (Markdown, Code, RAG Search)..."}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               className="w-full glass-input text-sm rounded-2xl pl-10 pr-24 py-3.5 text-white placeholder-slate-500 outline-none"

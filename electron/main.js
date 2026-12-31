@@ -9,7 +9,7 @@ const Store = require('electron-store');
 
 // ─── Config store ─────────────────────────────────────────────────────────────
 const store = new Store({
-  name: 'nexora-config',
+  name: 'nexa-config',
   defaults: {
     firstRun: true,
     ollamaUrl: 'http://localhost:11434',
@@ -83,7 +83,7 @@ async function startBackend() {
       ...process.env,
       PYTHONPATH: BACKEND_DIR,
       PYTHONUNBUFFERED: '1',
-      DATABASE_URL: `sqlite+aiosqlite:///${path.join(app.getPath('userData'), 'nexora.db')}`,
+      DATABASE_URL: `sqlite+aiosqlite:///${path.join(app.getPath('userData'), 'nexa.db')}`,
       UPLOAD_DIR: path.join(app.getPath('userData'), 'uploads'),
       VECTOR_DIR: path.join(app.getPath('userData'), 'vectorstore'),
       OLLAMA_BASE_URL: store.get('ollamaUrl', 'http://localhost:11434')
@@ -168,7 +168,7 @@ function createMainWindow() {
     backgroundColor: savedTheme === 'dark' ? '#0b0f19' : '#f8fafc',
     show: false,
     icon: path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
-    title: 'Nexora AI OS',
+    title: 'Nexa AI',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -226,13 +226,13 @@ function createMainWindow() {
 function setupMenu() {
   const template = [
     {
-      label: 'Nexora',
+      label: 'Nexa AI',
       submenu: [
         { label: 'New Conversation', accelerator: 'CmdOrCtrl+N', click: () => mainWindow?.webContents.send('menu:new-conversation') },
         { type: 'separator' },
         { label: 'Settings', accelerator: 'CmdOrCtrl+,', click: () => mainWindow?.webContents.send('menu:settings') },
         { type: 'separator' },
-        { role: 'quit', label: 'Quit Nexora' }
+        { role: 'quit', label: 'Quit Nexa AI' }
       ]
     },
     {
@@ -260,9 +260,9 @@ function setupMenu() {
       label: 'Help',
       submenu: [
         { label: 'Open API Docs', click: () => shell.openExternal(`http://localhost:${BACKEND_PORT}/docs`) },
-        { label: 'GitHub Repository', click: () => shell.openExternal('https://github.com/your-repo/nexora') },
+        { label: 'GitHub Repository', click: () => shell.openExternal('https://github.com/your-repo/nexa') },
         { type: 'separator' },
-        { label: 'About Nexora', click: showAbout }
+        { label: 'About Nexa AI', click: showAbout }
       ]
     }
   ];
@@ -279,10 +279,10 @@ function createTray() {
     : nativeImage.createEmpty();
 
   tray = new Tray(icon);
-  tray.setToolTip('Nexora AI OS — Local AI Assistant');
+  tray.setToolTip('Nexa AI — Local AI Assistant');
 
   const contextMenu = Menu.buildFromTemplate([
-    { label: 'Open Nexora', click: () => { mainWindow?.show(); mainWindow?.focus(); } },
+    { label: 'Open Nexa AI', click: () => { mainWindow?.show(); mainWindow?.focus(); } },
     { label: 'New Conversation', click: () => { mainWindow?.show(); mainWindow?.webContents.send('menu:new-conversation'); } },
     { type: 'separator' },
     {
@@ -305,9 +305,9 @@ function createTray() {
 function showAbout() {
   dialog.showMessageBox(mainWindow, {
     type: 'info',
-    title: 'About Nexora AI OS',
-    message: 'Nexora AI OS',
-    detail: `Version: 1.0.0\nLocal-First AI Operating System\nPowered by Ollama & FastAPI\n\nAll data stays on your machine.\nNo cloud APIs. No telemetry.`,
+    title: 'About Nexa AI',
+    message: 'Nexa AI',
+    detail: `Version: 1.0.0\nLocal-First AI Workspace\nPowered by Ollama & FastAPI\n\nAll data stays on your machine.\nNo cloud APIs. No telemetry.`,
     buttons: ['OK'],
     icon: path.join(__dirname, 'assets', 'icon.png')
   });
@@ -406,7 +406,7 @@ app.whenReady().then(async () => {
 
   try {
     if (!isDev) {
-      updateSplash('Starting Nexora backend...');
+      updateSplash('Starting Nexa AI backend...');
       await startBackend();
       updateSplash('Backend ready!');
     } else {
@@ -419,7 +419,7 @@ app.whenReady().then(async () => {
     createMainWindow();
   } catch (err) {
     console.error('Startup failed:', err);
-    dialog.showErrorBox('Nexora Startup Error', `Failed to start backend.\n\n${err.message}\n\nMake sure Python 3.10+ is installed and try again.`);
+    dialog.showErrorBox('Nexa AI Startup Error', `Failed to start backend.\n\n${err.message}\n\nMake sure Python 3.10+ is installed and try again.`);
     app.quit();
   }
 });

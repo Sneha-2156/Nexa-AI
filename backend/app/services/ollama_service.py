@@ -115,12 +115,12 @@ class OllamaService:
     def _generate_fallback_text(self, prompt: str, model: str) -> str:
         prompt_lower = prompt.lower()
         if "hello" in prompt_lower or "hi" in prompt_lower:
-            return f"Hello! I am Nexora AI Operating System running locally with model **{model}**. How can I assist you in your workspace today?"
+            return f"Hello! I am Nexa AI running locally with model **{model}**. How can I assist you in your workspace today?"
         elif "code" in prompt_lower or "python" in prompt_lower or "debug" in prompt_lower:
-            return f"Here is a solution crafted by Nexora Coding Agent ({model}):\n\n```python\ndef solve_problem(data):\n    # Nexora Local Execution\n    processed = [x * 2 for x in data]\n    return processed\n\nprint(solve_problem([1, 2, 3, 4]))\n```\n\nThis runs completely offline on your local machine."
+            return f"Here is a solution crafted by Nexa AI Coding Agent ({model}):\n\n```python\ndef solve_problem(data):\n    # Nexa AI Local Execution\n    processed = [x * 2 for x in data]\n    return processed\n\nprint(solve_problem([1, 2, 3, 4]))\n```\n\nThis runs completely offline on your local machine."
         elif "summarize" in prompt_lower or "summary" in prompt_lower:
-            return f"**Nexora Key Insights Summary ({model})**:\n1. Local-first architecture guarantees 100% privacy.\n2. Knowledge vault enables RAG semantic search across your documents.\n3. Personal memory remembers key context across sessions."
+            return f"**Nexa AI Key Insights Summary ({model})**:\n1. Local-first architecture guarantees 100% privacy.\n2. Knowledge vault enables RAG semantic search across your documents.\n3. Personal memory remembers key context across sessions."
         else:
-            return f"Thank you for your prompt: *'{prompt}'*.\n\nNexora is running in **Local-First Mode** (Model: `{model}`). All your conversations, knowledge files, and memory tokens are stored safely on your machine without external cloud API leaks."
+            return f"Thank you for your prompt: *'{prompt}'*.\n\nNexa AI is running in **Local-First Mode** (Model: `{model}`). All your conversations, knowledge files, and memory tokens are stored safely on your machine without external cloud API leaks."
 
 ollama_service = OllamaService()

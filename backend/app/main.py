@@ -12,10 +12,10 @@ async def lifespan(app: FastAPI):
     
     
     await init_db()
-    print("[Nexora] Backend Initialized & Database Models Ready!")
+    print("[Nexa AI] Backend Initialized & Database Models Ready!")
     yield
     # Shutdown actions
-    print("[Nexora] Shutting down Nexora Backend...")
+    print("[Nexa AI] Shutting down Nexa AI Backend...")
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

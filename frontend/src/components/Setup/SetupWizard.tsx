@@ -79,7 +79,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white tracking-tight">Welcome to Nexora AI OS</h1>
+              <h1 className="text-lg font-bold text-white tracking-tight">Welcome to Nexa AI</h1>
               <p className="text-xs text-slate-400">First-time setup — takes about 30 seconds</p>
             </div>
           </div>
@@ -118,7 +118,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
                 <div className="space-y-3">
                   <h2 className="text-2xl font-bold text-white">Your local AI operating system</h2>
                   <p className="text-sm text-slate-400 leading-relaxed">
-                    Nexora runs entirely on your machine. All conversations, documents, and memories stay private — no cloud, no external APIs, no telemetry.
+                    Nexa AI runs entirely on your machine. All conversations, documents, and memories stay private — no cloud, no external APIs, no telemetry.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -149,7 +149,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
                     <Server className="w-5 h-5 text-indigo-400" />
                     <span>Ollama Connection</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">Nexora uses Ollama to run local AI models. Make sure Ollama is installed and running.</p>
+                  <p className="text-xs text-slate-400 mt-1">Nexa AI uses Ollama to run local AI models. Make sure Ollama is installed and running.</p>
                 </div>
 
                 <div className="space-y-3">
@@ -189,7 +189,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
 
                   {ollamaStatus === 'offline' && (
                     <div className="text-xs text-slate-500 px-1 space-y-1">
-                      <p>Don't have Ollama? <span className="text-indigo-400 cursor-pointer" onClick={() => (window as any).nexora?.shell.openExternal('https://ollama.com')}>Download from ollama.com →</span></p>
+                      <p>Don't have Ollama? <span className="text-indigo-400 cursor-pointer" onClick={() => (window as any).nexa?.shell.openExternal('https://ollama.com')}>Download from ollama.com →</span></p>
                       <p className="font-mono bg-slate-900/60 px-3 py-2 rounded-lg text-slate-300">
                         # After installing, run:<br />
                         ollama serve<br />
@@ -212,7 +212,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
                     <Cpu className="w-5 h-5 text-violet-400" />
                     <span>Choose Your Default Model</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">Select the model Nexora will use for conversations. You can always switch later.</p>
+                  <p className="text-xs text-slate-400 mt-1">Select the model Nexa AI will use for conversations. You can always switch later.</p>
                 </div>
 
                 <div className="space-y-2">
@@ -259,7 +259,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
                 <div>
                   <h2 className="text-2xl font-bold text-white">You're all set!</h2>
                   <p className="text-sm text-slate-400 mt-2">
-                    Nexora is ready. Your AI workspace is fully local, private, and waiting.
+                    Nexa AI is ready. Your AI workspace is fully local, private, and waiting.
                   </p>
                 </div>
                 <div className="text-xs text-slate-500 space-y-1">
@@ -294,7 +294,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onComplete }) => {
             }}
             className="flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.98]"
           >
-            <span>{step === 'ready' ? 'Launch Nexora' : 'Continue'}</span>
+            <span>{step === 'ready' ? 'Launch Nexa AI' : 'Continue'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

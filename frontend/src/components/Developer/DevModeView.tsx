@@ -53,7 +53,7 @@ export const DevModeView: React.FC = () => {
       <div className="px-6 py-3 border-b border-slate-800/40 glass-panel flex items-center justify-between">
         <div className="flex items-center space-x-2 text-sm font-semibold text-white">
           <Code className="w-5 h-5 text-cyan-400" />
-          <span>Nexora Developer Studio</span>
+          <span>Nexa AI Developer Studio</span>
         </div>
 
         <div className="flex space-x-2">

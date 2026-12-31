@@ -2,8 +2,8 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-// ─── Nexora Desktop API exposed to renderer (React app) ──────────────────────
-contextBridge.exposeInMainWorld('nexora', {
+// ─── Nexa Desktop API exposed to renderer (React app) ──────────────────────
+contextBridge.exposeInMainWorld('nexa', {
   // ── App Info ───────────────────────────────────────────────────────────────
   getVersion: () => ipcRenderer.invoke('app:getVersion'),
   getPlatform: () => ipcRenderer.invoke('app:getPlatform'),

@@ -44,7 +44,7 @@ export const MemoryDashboard: React.FC = () => {
             <span>Personal Memory Engine</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Nexora remembers your preferences, facts, and goals across conversations to personalize responses.
+            Nexa AI remembers your preferences, facts, and goals across conversations to personalize responses.
           </p>
         </div>
 
@@ -92,7 +92,7 @@ export const MemoryDashboard: React.FC = () => {
 
         {memories.length === 0 ? (
           <div className="glass-panel p-12 text-center rounded-2xl text-slate-500 text-xs">
-            No memories stored yet. Talk to Nexora AI or manually add memories to train your assistant!
+            No memories stored yet. Talk to Nexa AI or manually add memories to train your assistant!
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

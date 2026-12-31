@@ -9,7 +9,7 @@ services:
       - "8000:8000"
     environment:
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
-      - DATABASE_URL=sqlite+aiosqlite:///./nexora.db
+      - DATABASE_URL=sqlite+aiosqlite:///./nexa.db
     volumes:
       - ./backend/data:/app/data
 

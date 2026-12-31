@@ -1,11 +1,11 @@
 {
-  "name": "nexora-desktop",
-  "productName": "Nexora AI OS",
+  "name": "nexa-desktop",
+  "productName": "Nexa AI",
   "version": "1.0.0",
-  "description": "Advanced Local-First AI Operating System powered by Ollama",
+  "description": "Advanced Local-First AI Workspace powered by Ollama",
   "author": {
-    "name": "Nexora Team",
-    "email": "support@nexora.local"
+    "name": "Nexa Team",
+    "email": "support@nexa.local"
   },
   "private": true,
   "main": "electron/main.js",
@@ -32,9 +32,9 @@
     "wait-on": "^7.2.0"
   },
   "build": {
-    "appId": "ai.nexora.desktop",
-    "productName": "Nexora AI OS",
-    "copyright": "Copyright © 2025 Nexora Team",
+    "appId": "ai.nexa.desktop",
+    "productName": "Nexa AI",
+    "copyright": "Copyright © 2025 Nexa Team",
     "icon": "electron/assets/icon",
     "directories": {
       "output": "dist-electron",
@@ -65,7 +65,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "electron/assets/icon.ico",
@@ -73,12 +75,11 @@
     },
     "mac": {
       "target": "dmg",
-      "icon": "electron/assets/icon.icns",
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "icon": "electron/assets/icon.icns"
     },
     "linux": {
       "target": "AppImage",
-      "icon": "electron/assets/icon.png",
       "category": "Office"
     },
     "nsis": {
@@ -86,10 +87,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Nexora AI OS",
+      "shortcutName": "Nexa AI",
       "installerIcon": "electron/assets/icon.ico",
-      "uninstallerIcon": "electron/assets/icon.ico",
-      "installerHeaderIcon": "electron/assets/icon.ico"
+      "uninstallerIcon": "electron/assets/icon.ico"
     },
     "publish": null
   }

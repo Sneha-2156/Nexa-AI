@@ -191,18 +191,21 @@ export const useStore = create<AppState>((set, get) => ({
       const decoder = new TextDecoder();
       let fullText = '';
       let sources: any[] = [];
+      let buffer = '';
 
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
 
-        const chunkText = decoder.decode(value);
-        const lines = chunkText.split('\n\n');
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop() || '';
 
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
+        for (const part of parts) {
+          const trimmed = part.trim();
+          if (trimmed.startsWith('data: ')) {
             try {
-              const data = JSON.parse(line.slice(6));
+              const data = JSON.parse(trimmed.slice(6));
               if (data.type === 'metadata') {
                 sources = data.sources || [];
               } else if (data.type === 'content') {
@@ -225,6 +228,23 @@ export const useStore = create<AppState>((set, get) => ({
             }
           }
         }
+      }
+
+      if (buffer.trim().startsWith('data: ')) {
+        try {
+          const data = JSON.parse(buffer.trim().slice(6));
+          if (data.type === 'content') {
+            fullText += data.delta;
+            set(state => {
+              const msgs = [...state.currentMessages];
+              const lastIdx = msgs.length - 1;
+              if (lastIdx >= 0) {
+                msgs[lastIdx] = { ...msgs[lastIdx], content: fullText, sources };
+              }
+              return { currentMessages: msgs };
+            });
+          }
+        } catch (e) {}
       }
     } catch (e) {
       console.error('Streaming error:', e);
